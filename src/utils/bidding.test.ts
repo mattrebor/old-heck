@@ -5,6 +5,7 @@ import {
   calculateBiddingValidation,
   filterNonBlindBidders,
   getForbiddenBid,
+  describeBidTotal,
 } from "./bidding";
 import type { PlayerScore } from "../types";
 
@@ -376,5 +377,19 @@ describe("getForbiddenBid", () => {
   it("should return null unless exactly one bid is outstanding", () => {
     expect(getForbiddenBid(createScores([2, -1, -1]), 5)).toBeNull();
     expect(getForbiddenBid(createScores([2, 1, 1]), 5)).toBeNull();
+  });
+});
+
+describe("describeBidTotal", () => {
+  it("should say how far under the bids are", () => {
+    expect(describeBidTotal(0, 5)).toBe("Underbid by 5");
+  });
+
+  it("should say how far over the bids are", () => {
+    expect(describeBidTotal(7, 5)).toBe("Overbid by 2");
+  });
+
+  it("should say when the bids match the tricks", () => {
+    expect(describeBidTotal(5, 5)).toBe("Bids match tricks");
   });
 });

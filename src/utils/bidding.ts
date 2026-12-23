@@ -186,3 +186,19 @@ export function getForbiddenBid(
   const forbidden = tricksAvailable - totalBids;
   return forbidden >= 0 ? forbidden : null;
 }
+
+/**
+ * Describe how the bids so far compare with the tricks available
+ *
+ * @param totalBids - Sum of the bids entered so far
+ * @param tricksAvailable - Number of tricks available in this round
+ * @returns Short text such as "Overbid by 2"
+ */
+export function describeBidTotal(
+  totalBids: number,
+  tricksAvailable: number
+): string {
+  const difference = totalBids - tricksAvailable;
+  if (difference === 0) return "Bids match tricks";
+  return `${difference > 0 ? "Overbid" : "Underbid"} by ${Math.abs(difference)}`;
+}

@@ -105,6 +105,11 @@ test.describe('TV view', () => {
     // Round 15 starts with player 3, so player 2 bids last
     await expect(page.getByTestId('tv-hero')).toHaveText('Bob');
     await expect(page.getByTestId('tv-bid-count')).toContainText('of 15');
+    await expect(page.getByTestId('tv-bid-status')).toHaveText('Bids match tricks');
+
+    await seedTvGame(gameId, buildTvGame('last-bid', players));
+    await expect(page.getByTestId('tv-bid-status')).toHaveText('Underbid by 10');
+    await expect(page.getByText("Can't bid 10")).toBeVisible();
 
     await seedTvGame(gameId, buildTvGame('playing', players));
     await expect(page.getByTestId('tv-starting-player')).toHaveText('Starting: Charlie');

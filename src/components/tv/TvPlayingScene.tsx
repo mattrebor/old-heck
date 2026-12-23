@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Round } from "../../types";
 import { useRotatingIndex } from "../../hooks/useRotatingIndex";
-import { calculateBiddingValidation } from "../../utils/bidding";
+import { calculateBiddingValidation, describeBidTotal } from "../../utils/bidding";
 import {
   TV_PLAYERS_PER_PAGE,
   getTileColumns,
@@ -12,11 +12,6 @@ import TvPageMarker from "./TvPageMarker";
 import TvPlayerTile from "./TvPlayerTile";
 
 const MAX_PLAYERS_WITH_AVATARS = 8;
-
-function describeBidTotal(difference: number): string {
-  if (difference === 0) return "Bids match tricks";
-  return `${difference > 0 ? "Overbid" : "Underbid"} by ${Math.abs(difference)}`;
-}
 
 export default function TvPlayingScene({
   round,
@@ -50,7 +45,7 @@ export default function TvPlayingScene({
       }
       status={
         <span className="text-tv-gold">
-          {describeBidTotal(totalBids - round.roundNumber)}
+          {describeBidTotal(totalBids, round.roundNumber)}
         </span>
       }
     >
