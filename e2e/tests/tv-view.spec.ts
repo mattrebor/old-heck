@@ -50,7 +50,7 @@ async function findLayoutProblems(page: Page, allowEllipsis: boolean): Promise<s
       if (l < -1 || r > innerWidth + 1 || t < 0 || b > innerHeight) {
         problems.push(`off screen: ${text}`);
       }
-      if (!ellipsisAllowed && isClipped && element.scrollWidth > element.clientWidth + 1) {
+      if (!ellipsisAllowed && isClipped && rect.width > box.width + 0.1) {
         problems.push(`cut off: ${text}`);
       }
       for (const other of boxes) {
@@ -107,6 +107,7 @@ test.describe('TV view', () => {
     await expect(page.getByTestId('tv-bid-count')).toContainText('of 15');
 
     await seedTvGame(gameId, buildTvGame('playing', players));
+    await expect(page.getByTestId('tv-starting-player')).toHaveText('Starting: Charlie');
     await expect(page.getByTestId('tv-tile-0')).toHaveAttribute('data-result', 'missed');
     await expect(page.getByTestId('tv-tile-3')).toHaveAttribute('data-result', 'pending');
 

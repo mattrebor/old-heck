@@ -326,7 +326,7 @@ The app provides a seamless flow with automatic progression between phases:
 - Press **F** or use the on-screen button for full screen. The button sits in the top bar, and it and the cursor hide when the mouse is idle, and the screen stays awake where the browser supports it
 - Shows one thing at a time and follows the game by itself:
   - **Bidding**: who is up, who is next, tricks bid so far, and the bid the last player can't make
-  - **Playing**: everyone's bid, turning green or red as results are entered
+  - **Playing**: who starts and everyone's bid, turning green or red as results are entered
   - **Between rounds**: full standings with points gained and places moved, until the next round starts
   - **Game over**: the podium, alternating with the final standings
 - A small top 3 / bottom 3 leaderboard shows during rounds with up to 16 players (bottom 3 needs at least 8)

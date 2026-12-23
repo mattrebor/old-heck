@@ -4,6 +4,14 @@ import { useLayoutEffect, useRef } from "react";
 const DEFAULT_MIN_SCALE = 0.55;
 
 /**
+ * Width in fractional pixels, ignoring transforms. scrollWidth is rounded, so it
+ * misses text that is only slightly too wide but still gets an ellipsis.
+ */
+function getExactWidth(element: HTMLElement): number {
+  return parseFloat(getComputedStyle(element).width);
+}
+
+/**
  * Single line of text that shrinks to fit its box, down to `minScale` of its
  * full size, and is then cut off with an ellipsis. Set the full size with a
  * font-size class. The size is applied directly to the DOM node because it
@@ -27,9 +35,13 @@ export default function FitText({
     function fit() {
       if (!element) return;
       element.style.fontSize = "";
-      if (element.scrollWidth <= element.clientWidth) return;
+      const available = getExactWidth(element);
+      element.style.minWidth = "max-content";
+      const needed = getExactWidth(element);
+      element.style.minWidth = "";
+      if (needed <= available) return;
       const fullSize = parseFloat(getComputedStyle(element).fontSize);
-      const scale = (element.clientWidth / element.scrollWidth) * 0.97;
+      const scale = (available / needed) * 0.97;
       element.style.fontSize = `${fullSize * Math.max(minScale, scale)}px`;
     }
 

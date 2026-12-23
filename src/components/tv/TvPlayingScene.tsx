@@ -54,25 +54,34 @@ export default function TvPlayingScene({
         </span>
       }
     >
-      <div
-        key={pageIndex}
-        className="flex-1 min-w-0 grid auto-rows-fr gap-x-[1.1vw] gap-y-[1.6vh]"
-        style={{
-          gridTemplateColumns: `repeat(${getTileColumns(
-            page.length
-          )}, minmax(0, 1fr))`,
-        }}
-      >
-        {/* The result is part of the key so a new one replays the flip */}
-        {page.map(({ player, index }, position) => (
-          <TvPlayerTile
-            key={`${index}-${player.met}`}
-            name={names[index]}
-            player={player}
-            position={position}
-            showAvatar={round.scores.length <= MAX_PLAYERS_WITH_AVATARS}
-          />
-        ))}
+      <div className="flex-1 min-w-0 flex flex-col gap-[1.6vh]">
+        <p
+          data-testid="tv-starting-player"
+          className="flex-none text-[7vh] leading-[1.15] text-tv-gold truncate"
+        >
+          Starting: {names[round.firstBidderIndex]}
+        </p>
+        <div
+          key={pageIndex}
+          className="flex-1 min-h-0 grid auto-rows-fr gap-x-[1.1vw] gap-y-[1.6vh]"
+          style={{
+            gridTemplateColumns: `repeat(${getTileColumns(
+              page.length
+            )}, minmax(0, 1fr))`,
+          }}
+        >
+          {/* The result is part of the key so a new one replays the flip */}
+          {page.map(({ player, index }, position) => (
+            <TvPlayerTile
+              key={`${index}-${player.met}`}
+              name={names[index]}
+              player={player}
+              position={position}
+              isStarting={index === round.firstBidderIndex}
+              showAvatar={round.scores.length <= MAX_PLAYERS_WITH_AVATARS}
+            />
+          ))}
+        </div>
       </div>
       {sidebar}
     </TvLayout>

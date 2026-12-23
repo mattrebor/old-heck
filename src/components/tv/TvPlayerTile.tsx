@@ -22,11 +22,13 @@ export default function TvPlayerTile({
   player,
   position,
   showAvatar,
+  isStarting,
 }: {
   name: string;
   player: PlayerScore;
   position: number;
   showAvatar: boolean;
+  isStarting: boolean;
 }) {
   const hasResult = hasResultRecorded(player);
   const colors = !hasResult
@@ -65,6 +67,9 @@ export default function TvPlayerTile({
           {Math.max(0, player.bid)}
         </span>
       </div>
+      {isStarting && (
+        <div className="absolute inset-0 rounded-[inherit] border-[0.8vh] border-tv-gold" />
+      )}
       {hasResult && (
         <span
           aria-label={player.met ? "Made it" : "Missed it"}
