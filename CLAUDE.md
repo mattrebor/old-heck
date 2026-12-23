@@ -53,14 +53,14 @@ The application uses a multi-phase round system with auto-save at each step:
 
    - Sub-phase: `biddingPhase: "blind-declaration-and-entry"` - Players declare blind bids (optional)
    - Sub-phase: `biddingPhase: "regular-bid-entry"` - Regular bidding in rotation order
-   - **Auto-save**: Bids save with 500ms debounce after each entry
+   - **Auto-save**: Regular bids save on every change, and the next bidder is up after 1s without one (`BID_SETTLE_MS`); blind bids use a 250ms debounce
    - **Auto-scroll**: Page scrolls to top when transitioning to results phase
    - **Critical Rule**: Total bids cannot equal tricks available
 
 2. **Results Phase** (`currentPhase: "results"`)
 
    - Players mark whether they made their bid (Met/Missed)
-   - **Auto-save**: Results save with 500ms debounce after each entry
+   - **Auto-save**: Results save immediately on tap
    - **Auto-scroll**: Page scrolls to top when transitioning to score review or next round
    - Manual completion - user must click "Complete Round" button
 
@@ -111,17 +111,11 @@ met ? 2 × ((bid × bid) + 10) : 2 × -(bid × bid)
 
 ### Debounced Auto-Save Pattern
 
-Bid and result updates use debounced saves (500ms) to reduce Firestore writes:
+Blind bid updates use debounced saves (250ms) to reduce Firestore writes. Regular bids and results are single taps, so both save directly through `saveRound()`:
 
 ```typescript
 const debouncedSaveRef = useRef(
-  debounce(async (gameId, round, phase, biddingPhase?) => {
-    await updateGameRound(gameId, {
-      inProgressRound: round,
-      currentPhase: phase,
-      ...(phase === "bidding" && biddingPhase && { biddingPhase }),
-    });
-  }, 500)
+  debounce(saveRound, AUTO_SAVE_DEBOUNCE_MS)
 );
 ```
 
@@ -143,6 +137,7 @@ Phase transitions save immediately (not debounced) for reliability.
 / (home)                    → GameSetupPage (create new game)
 /game/:gameId               → GamePlayPage (active game - owner view)
 /game/:gameId/view          → GameViewPage (spectator view with real-time updates)
+/game/:gameId/tv            → GameTvPage (display-only big-screen view)
 /my-games                   → MyGamesPage (user's game list)
 ```
 
@@ -271,6 +266,7 @@ VITE_FIREBASE_MEASUREMENT_ID=
 
 ## Known Issues
 
+- Safari can hold live Firestore updates for up to 30s, so `firebase.ts` turns off fetch streams there (see `src/utils/transport.ts`)
 - Node.js version warning: Project developed on 22.9.0, but Vite requires 20.19+ or 22.12+
 - Bundle size warning: `index.js` exceeds 500KB (consider code-splitting for production)
 - Dynamic import warning: `rounds.ts` imported both statically and dynamically

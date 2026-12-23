@@ -5,6 +5,7 @@ import {
   getNextBidder,
   filterNonBlindBidders,
 } from "../utils/bidding";
+import { useSettledBidder } from "./useSettledBidder";
 
 export interface BiddingViewModel {
   orderedIndices: number[];
@@ -18,7 +19,7 @@ export interface BiddingViewModel {
 export function useBiddingViewModel(
   currentRound: Round | null
 ): BiddingViewModel | null {
-  return useMemo(() => {
+  const viewModel = useMemo(() => {
     if (!currentRound) return null;
 
     const orderedIndices = getOrderedPlayerIndices(
@@ -57,4 +58,11 @@ export function useBiddingViewModel(
       totalBids,
     };
   }, [currentRound]);
+
+  const nextBidderIndex = useSettledBidder(
+    currentRound,
+    viewModel?.nextBidderIndex ?? null
+  );
+
+  return viewModel && { ...viewModel, nextBidderIndex };
 }

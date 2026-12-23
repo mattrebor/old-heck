@@ -199,14 +199,7 @@ export class GamePlayPage {
    */
   async markPlayerMade(playerIndex: number) {
     const madeButton = this.getResultMadeButton(playerIndex);
-    // force: true because the radio is visually hidden (sr-only). Then wait for
-    // the controlled input's checked state to flip rather than a blind timeout:
-    // the results phase renders right after the bidding->results transition, so
-    // a force-click can land mid-re-render and be swallowed. toBeChecked() only
-    // passes once onChange fired and React state propagated, turning that race
-    // into a deterministic wait.
-    await madeButton.click({ force: true });
-    await expect(madeButton).toBeChecked();
+    await this.selectResult(madeButton);
   }
 
   /**
@@ -214,10 +207,20 @@ export class GamePlayPage {
    */
   async markPlayerMissed(playerIndex: number) {
     const missedButton = this.getResultMissedButton(playerIndex);
-    // See markPlayerMade: force-click the sr-only radio, then wait on the
-    // controlled checked state to confirm the selection actually registered.
-    await missedButton.click({ force: true });
-    await expect(missedButton).toBeChecked();
+    await this.selectResult(missedButton);
+  }
+
+  /**
+   * Click a result radio until it is checked. force: true because the radio is
+   * visually hidden (sr-only), which also skips Playwright's wait for the element
+   * to stop moving. The page scrolls to the top as results open, so a click can
+   * land beside the radio and has to be repeated.
+   */
+  private async selectResult(radio: Locator) {
+    await expect(async () => {
+      await radio.click({ force: true });
+      await expect(radio).toBeChecked({ timeout: 1000 });
+    }).toPass({ timeout: 10000 });
   }
 
   /**

@@ -69,8 +69,7 @@ describe('BidCollector', () => {
     expect(button).toBeDisabled();
   });
 
-  it('should call onUpdate when bid is changed', () => {
-    vi.useFakeTimers();
+  it('should send every bid change right away', () => {
     const mockUpdate = vi.fn();
     const mockComplete = vi.fn();
 
@@ -87,12 +86,9 @@ describe('BidCollector', () => {
     // Find increment button for Alice (first player in regular bidding phase)
     const incrementButtons = screen.getAllByText('+');
     fireEvent.click(incrementButtons[0]); // Click first player's increment
+    fireEvent.click(incrementButtons[0]);
 
-    // Advance timers to trigger the 2-second delay
-    vi.advanceTimersByTime(2000);
-
-    expect(mockUpdate).toHaveBeenCalled();
-    vi.useRealTimers();
+    expect(mockUpdate.mock.calls).toEqual([[0, 1, false], [0, 2, false]]);
   });
 
   it('should show warning when total bids equal tricks', () => {

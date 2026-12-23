@@ -11,10 +11,11 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 
 ### Game Management
 - **Google Authentication**: Secure sign-in to create and manage your games
-- **Auto-Save with Debouncing**: Bids automatically save 500ms after entry; phase transitions save immediately
+- **Auto-Save with Debouncing**: Blind bids save 250ms after the last change; regular bids, results and phase transitions save immediately
 - **My Games**: View all your created games with status indicators (in progress/completed)
 - **Delete Games**: Remove unwanted games from your list with confirmation
 - **View-Only Links**: Share live game progress with spectators
+- **TV View**: Big-screen, display-only scoreboard for a laptop connected to a TV, readable from about 10 feet
 - **Real-Time Change Animations**: Spectators see visual pulse effects when bids/results are entered or phase changes
 - **End Game Early**: Option to finish games prematurely if needed
 - **Resume Anytime**: Refresh the page at any point and resume exactly where you left off
@@ -41,12 +42,12 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 - **Real-time validation**: Total bids cannot equal tricks available (game rule enforcement)
 - **Visual Indicators**: 🎯 First bidder, 👉 Current bidder, ✓ Bid complete
 - Color-coded feedback: Red for over/under bids, Yellow for equal (not allowed)
-- **Auto-save**: Bids save automatically as you enter them (500ms debounce)
+- **Auto-save**: Bids save as you enter them. The next player is up once a bid has been unchanged for 1 second
 - Automatic progression to results phase
 
 **Phase 3: Results** (Green Interface)
 - Simple "Made it" or "Missed it" selection for each player
-- **Auto-save**: Results save automatically as you enter them (500ms debounce)
+- **Auto-save**: Results save as soon as you tap them
 - Manual completion required - click "Complete Round" button to proceed
 
 **Score Review Phase** (After Round 2+)
@@ -269,7 +270,7 @@ The app provides a seamless flow with automatic progression between phases:
    - **Red badge "⚠ Over!"**: Total bids exceed tricks (someone will definitely fail)
    - **Red badge "⚠ Under!"**: Total bids under tricks (someone will definitely fail)
    - **Yellow badge "⚠ Equal!"**: Not allowed per game rules (adjust bids)
-5. **Bids auto-save** as you enter them (500ms after last change)
+5. **Bids auto-save** as you enter them
 6. All bids must be entered correctly before proceeding
 7. Click "Start Round →" when ready
 8. Game automatically saves and transitions to results phase
@@ -278,7 +279,7 @@ The app provides a seamless flow with automatic progression between phases:
 
 1. Play the round physically with cards
 2. For each player, click "✅ Made it" or "❌ Missed it"
-3. **Results auto-save** as you enter them (500ms after last change)
+3. **Results auto-save** as soon as you tap them
 4. Scores calculate automatically (2x for blind bids)
 5. Review scores and click "**Complete Round**" button to proceed
 6. After round 1: Next round starts automatically (no score review)
@@ -298,8 +299,8 @@ The app provides a seamless flow with automatic progression between phases:
 7. Repeat until max rounds reached
 
 **Auto-Save Throughout**
-- **Bid entries**: Auto-save 500ms after last change (debounced for efficiency)
-- **Result entries**: Auto-save 500ms after marking Made it/Missed it
+- **Bid entries**: Auto-save on every change (blind bids 250ms after the last change)
+- **Result entries**: Auto-save immediately after marking Made it/Missed it
 - **Phase transitions**: Save immediately when moving between phases
 - **Bidding sub-phase**: Tracks whether you're in blind or regular bidding phase
 - **Browser refreshes**: Resume exactly where you left off, including partial bids and results
@@ -319,6 +320,18 @@ The app provides a seamless flow with automatic progression between phases:
   - Blue pulse ring when game phase changes (Bidding → Results)
   - Animations last 2 seconds and automatically clear
   - Helps spectators see exactly when updates happen without refreshing
+
+**TV View**
+- In the Share dialog, click "Open TV View" on the laptop connected to your TV (or go to `/game/:gameId/tv`; no sign-in needed)
+- Press **F** or use the on-screen button for full screen. The button sits in the top bar, and it and the cursor hide when the mouse is idle, and the screen stays awake where the browser supports it
+- Shows one thing at a time and follows the game by itself:
+  - **Bidding**: who is up, who is next, tricks bid so far, how far over or under the bids are, and the bid the last player can't make
+  - **Playing**: who starts and everyone's bid, turning green or red as results are entered
+  - **Between rounds**: full standings with points gained and places moved, rows sliding to their new places, and a crown for a new leader, until the next round starts
+  - **Game over**: the podium, alternating with the final standings
+- A small top 3 / bottom 3 leaderboard shows during rounds with up to 16 players (bottom 3 needs at least 8)
+- Groups over 24 are split into pages that rotate every 8 seconds
+- Uses first names, adding an initial for duplicates. Long names shrink, then end in "…"
 
 **My Games Page**
 - Click "📋 My Games" in the header to see all your games
@@ -403,6 +416,7 @@ src/
 │   │   └── RegularBidPlayerRow.tsx  # Regular bidding player row
 │   ├── results/         # Results phase sub-components
 │   │   └── ResultPlayerCard.tsx     # Result entry player card
+│   ├── tv/              # TV view scenes and their building blocks
 │   ├── view/            # View-only page sub-components
 │   │   └── ViewOnlyPlayerCard.tsx   # Read-only player card for spectators
 │   ├── Header.tsx       # Navigation with auth controls
@@ -414,6 +428,7 @@ src/
 │   ├── GameSetupPage.tsx    # Game creation
 │   ├── GamePlayPage.tsx     # Active game (owner)
 │   ├── GameViewPage.tsx     # View-only (spectators, refactored)
+│   ├── GameTvPage.tsx       # TV view (display only)
 │   ├── MyGamesPage.tsx      # User's game list
 │   └── GameHistoryPage.tsx  # Legacy (deprecated)
 ├── contexts/            # React Context providers
@@ -421,7 +436,8 @@ src/
 ├── utils/               # Utility functions
 │   ├── rounds.ts        # Round calculations
 │   ├── suits.ts         # Player suit assignment
-│   └── debounce.ts      # Debounce utility for auto-save
+│   ├── debounce.ts      # Debounce utility for auto-save
+│   └── transport.ts     # Picks a Firestore connection that keeps Safari live
 ├── types.ts             # TypeScript type definitions
 ├── scoring.ts           # Game scoring logic
 ├── firebase.ts          # Firebase configuration

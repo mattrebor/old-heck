@@ -4,6 +4,8 @@ import {
   getNextBidder,
   calculateBiddingValidation,
   filterNonBlindBidders,
+  getForbiddenBid,
+  describeBidTotal,
 } from "./bidding";
 import type { PlayerScore } from "../types";
 
@@ -350,5 +352,44 @@ describe("filterNonBlindBidders", () => {
 
     const result = filterNonBlindBidders(orderedIndices, scores);
     expect(result).toEqual([]);
+  });
+});
+
+describe("getForbiddenBid", () => {
+  const createScores = (bids: number[]): PlayerScore[] =>
+    bids.map((bid, i) => ({
+      name: `Player ${i + 1}`,
+      bid,
+      met: null,
+      score: 0,
+      blindBid: false,
+    }));
+
+  it("should return the bid that would match the tricks available", () => {
+    expect(getForbiddenBid(createScores([2, 1, -1]), 5)).toBe(2);
+    expect(getForbiddenBid(createScores([2, 3, -1]), 5)).toBe(0);
+  });
+
+  it("should return null when bids already exceed the tricks", () => {
+    expect(getForbiddenBid(createScores([4, 3, -1]), 5)).toBeNull();
+  });
+
+  it("should return null unless exactly one bid is outstanding", () => {
+    expect(getForbiddenBid(createScores([2, -1, -1]), 5)).toBeNull();
+    expect(getForbiddenBid(createScores([2, 1, 1]), 5)).toBeNull();
+  });
+});
+
+describe("describeBidTotal", () => {
+  it("should say how far under the bids are", () => {
+    expect(describeBidTotal(0, 5)).toBe("Underbid by 5");
+  });
+
+  it("should say how far over the bids are", () => {
+    expect(describeBidTotal(7, 5)).toBe("Overbid by 2");
+  });
+
+  it("should say when the bids match the tricks", () => {
+    expect(describeBidTotal(5, 5)).toBe("Bids match tricks");
   });
 });

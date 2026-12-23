@@ -37,7 +37,7 @@ export default function PlayerAvatar({
   showName = false
 }: {
   name: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'tile'; // 'tile' scales with its size container
   showName?: boolean;
 }) {
   const initials = getInitials(name);
@@ -47,6 +47,7 @@ export default function PlayerAvatar({
     sm: 'w-8 h-8 text-xs',
     md: 'w-10 h-10 text-sm',
     lg: 'w-12 h-12 text-base',
+    tile: 'w-[24cqh] h-[24cqh] text-[length:11cqh]',
   };
 
   return (
