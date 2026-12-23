@@ -46,10 +46,53 @@ export default {
         gold: {
           500: "#f59e0b",
         },
+        // TV view - dark felt with high-contrast text for reading across a room
+        tv: {
+          felt: "#0c4030",
+          deep: "#072b20",
+          tile: "#15533f",
+          ink: "#f6f8ef",
+          soft: "#b9d3c4",
+          gold: "#ffcb47",
+          "on-gold": "#221a00",
+          made: "#5be39a",
+          "on-made": "#04251a",
+          miss: "#d93a45",
+          loss: "#ffa3a3",
+          blind: "#d3b8ff",
+          "on-blind": "#4b1d8f",
+          low: "#9ecbff",
+        },
         // Accent colors - MORE VIBRANT
         accent: {
           500: "#a855f7",
         },
+      },
+      keyframes: {
+        "tv-glow": { "50%": { opacity: "0.25" } },
+        "tv-slide": { from: { transform: "translateX(12%)", opacity: "0" } },
+        "tv-pop": {
+          "0%": { transform: "scale(0.4)" },
+          "60%": { transform: "scale(1.25)" },
+        },
+        "tv-flip": {
+          from: { transform: "perspective(600px) rotateX(90deg)" },
+        },
+        "tv-rise": { from: { transform: "translateY(40%)", opacity: "0" } },
+        "tv-fade": { from: { opacity: "0" } },
+        "tv-confetti": {
+          from: { transform: "translateY(-10vh) rotate(0deg)" },
+          to: { transform: "translateY(110vh) rotate(720deg)" },
+        },
+      },
+      animation: {
+        "tv-glow": "tv-glow 2.4s ease-in-out infinite",
+        "tv-slide": "tv-slide 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "tv-pop": "tv-pop 0.4s ease-out",
+        "tv-flip": "tv-flip 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards",
+        "tv-rise": "tv-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards",
+        "tv-fade": "tv-fade 0.4s ease-out",
+        "tv-confetti": "tv-confetti 4s linear 3 backwards",
       },
       boxShadow: {
         card: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",

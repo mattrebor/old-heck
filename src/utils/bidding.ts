@@ -157,3 +157,29 @@ export function filterNonBlindBidders(
 ): number[] {
   return orderedIndices.filter((idx) => !scores[idx].blindBid);
 }
+
+/**
+ * Get the bid the last bidder is not allowed to make
+ *
+ * Total bids cannot equal the tricks available, so once a single bid is
+ * outstanding there may be exactly one forbidden value.
+ *
+ * @param scores - Array of player scores with bid information
+ * @param tricksAvailable - Number of tricks available in this round
+ * @returns The forbidden bid, or null if any bid is allowed
+ *
+ * @example
+ * // Bids so far are 2 and 1, one player left, 5 tricks
+ * getForbiddenBid(scores, 5) // returns 2
+ */
+export function getForbiddenBid(
+  scores: PlayerScore[],
+  tricksAvailable: number
+): number | null {
+  const outstanding = scores.filter((ps) => ps.bid < 0).length;
+  if (outstanding !== 1) return null;
+
+  const { totalBids } = calculateBiddingValidation(scores, tricksAvailable);
+  const forbidden = tricksAvailable - totalBids;
+  return forbidden >= 0 ? forbidden : null;
+}

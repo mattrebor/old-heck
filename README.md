@@ -15,6 +15,7 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 - **My Games**: View all your created games with status indicators (in progress/completed)
 - **Delete Games**: Remove unwanted games from your list with confirmation
 - **View-Only Links**: Share live game progress with spectators
+- **TV View**: Big-screen, display-only scoreboard for a laptop connected to a TV, readable from about 10 feet
 - **Real-Time Change Animations**: Spectators see visual pulse effects when bids/results are entered or phase changes
 - **End Game Early**: Option to finish games prematurely if needed
 - **Resume Anytime**: Refresh the page at any point and resume exactly where you left off
@@ -320,6 +321,18 @@ The app provides a seamless flow with automatic progression between phases:
   - Animations last 2 seconds and automatically clear
   - Helps spectators see exactly when updates happen without refreshing
 
+**TV View**
+- In the Share dialog, click "Open TV View" on the laptop connected to your TV (or go to `/game/:gameId/tv`; no sign-in needed)
+- Press **F** or use the on-screen button for full screen. The button and cursor hide when the mouse is idle, and the screen stays awake where the browser supports it
+- Shows one thing at a time and follows the game by itself:
+  - **Bidding**: who is up, who is next, tricks bid so far, and the bid the last player can't make
+  - **Playing**: everyone's bid, turning green or red as results are entered
+  - **Between rounds**: full standings with points gained and places moved. They stay up for 8 seconds, or until the next bid if that comes sooner
+  - **Game over**: the podium, alternating with the final standings
+- A small top 3 / bottom 3 leaderboard shows during rounds with up to 16 players (bottom 3 needs at least 8)
+- Groups over 24 are split into pages that rotate every 8 seconds
+- Uses first names, adding an initial for duplicates. Long names shrink, then end in "…"
+
 **My Games Page**
 - Click "📋 My Games" in the header to see all your games
 - Games show status: "▶ In Progress" or "✓ Completed"
@@ -403,6 +416,7 @@ src/
 │   │   └── RegularBidPlayerRow.tsx  # Regular bidding player row
 │   ├── results/         # Results phase sub-components
 │   │   └── ResultPlayerCard.tsx     # Result entry player card
+│   ├── tv/              # TV view scenes and their building blocks
 │   ├── view/            # View-only page sub-components
 │   │   └── ViewOnlyPlayerCard.tsx   # Read-only player card for spectators
 │   ├── Header.tsx       # Navigation with auth controls
@@ -414,6 +428,7 @@ src/
 │   ├── GameSetupPage.tsx    # Game creation
 │   ├── GamePlayPage.tsx     # Active game (owner)
 │   ├── GameViewPage.tsx     # View-only (spectators, refactored)
+│   ├── GameTvPage.tsx       # TV view (display only)
 │   ├── MyGamesPage.tsx      # User's game list
 │   └── GameHistoryPage.tsx  # Legacy (deprecated)
 ├── contexts/            # React Context providers

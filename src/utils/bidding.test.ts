@@ -4,6 +4,7 @@ import {
   getNextBidder,
   calculateBiddingValidation,
   filterNonBlindBidders,
+  getForbiddenBid,
 } from "./bidding";
 import type { PlayerScore } from "../types";
 
@@ -350,5 +351,30 @@ describe("filterNonBlindBidders", () => {
 
     const result = filterNonBlindBidders(orderedIndices, scores);
     expect(result).toEqual([]);
+  });
+});
+
+describe("getForbiddenBid", () => {
+  const createScores = (bids: number[]): PlayerScore[] =>
+    bids.map((bid, i) => ({
+      name: `Player ${i + 1}`,
+      bid,
+      met: null,
+      score: 0,
+      blindBid: false,
+    }));
+
+  it("should return the bid that would match the tricks available", () => {
+    expect(getForbiddenBid(createScores([2, 1, -1]), 5)).toBe(2);
+    expect(getForbiddenBid(createScores([2, 3, -1]), 5)).toBe(0);
+  });
+
+  it("should return null when bids already exceed the tricks", () => {
+    expect(getForbiddenBid(createScores([4, 3, -1]), 5)).toBeNull();
+  });
+
+  it("should return null unless exactly one bid is outstanding", () => {
+    expect(getForbiddenBid(createScores([2, -1, -1]), 5)).toBeNull();
+    expect(getForbiddenBid(createScores([2, 1, 1]), 5)).toBeNull();
   });
 });

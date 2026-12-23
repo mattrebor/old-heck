@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TvLinkSection from "./tv/TvLinkSection";
 
 const LINK_COPIED_TIMEOUT_MS = 2000;
 
@@ -102,6 +103,8 @@ export default function ShareModal({
                 </button>
               </div>
             </div>
+
+            <TvLinkSection gameId={gameId} />
 
             {/* Edit Link Section (Owner only) */}
             {accessType === "owner" && (

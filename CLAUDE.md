@@ -143,6 +143,7 @@ Phase transitions save immediately (not debounced) for reliability.
 / (home)                    → GameSetupPage (create new game)
 /game/:gameId               → GamePlayPage (active game - owner view)
 /game/:gameId/view          → GameViewPage (spectator view with real-time updates)
+/game/:gameId/tv            → GameTvPage (display-only big-screen view)
 /my-games                   → MyGamesPage (user's game list)
 ```
 

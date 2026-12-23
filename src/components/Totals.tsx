@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import type { Round } from "../types";
 import PlayerAvatar from "./PlayerAvatar";
 import BidDisplay from "./BidDisplay";
+import { calculateRanks } from "../utils/ranking";
 
 export default function Totals({
   rounds,
@@ -71,9 +72,9 @@ export default function Totals({
 
   // Calculate ranks for each player (players with same score get same rank)
   const playerRanks: Record<string, number> = {};
-  const sortedScores = [...new Set(Object.values(totals))].sort((a, b) => b - a);
-  players.forEach((name) => {
-    playerRanks[name] = sortedScores.indexOf(totals[name]) + 1;
+  const ranks = calculateRanks(players.map((name) => totals[name]));
+  players.forEach((name, i) => {
+    playerRanks[name] = ranks[i];
   });
 
   // Calculate point deltas (points from most recent round)
