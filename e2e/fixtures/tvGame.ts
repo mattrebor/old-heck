@@ -1,7 +1,14 @@
 import type { Game, Round } from '../../src/types';
 import { calculateOldHeckScore } from '../../src/scoring';
 
-export type TvState = 'blind' | 'bidding' | 'playing' | 'standings' | 'final';
+export type TvState =
+  | 'blind'
+  | 'bidding'
+  | 'last-bid'
+  | 'forbidden-total'
+  | 'playing'
+  | 'standings'
+  | 'final';
 
 const CURRENT_ROUND = 15;
 
@@ -54,7 +61,17 @@ export function buildTvGame(state: TvState, players: string[]): Omit<Game, 'id'>
     met: state === 'playing' && i % 4 !== 3 ? ps.met : null,
   }));
 
-  const hasRound = state === 'blind' || state === 'bidding' || state === 'playing';
+  // Bids of 5 and 10 use up all 15 tricks, which is the total nobody may reach
+  if (state === 'last-bid' || state === 'forbidden-total') {
+    current.scores = current.scores.map((ps, i) => ({
+      ...ps,
+      bid: i === current.firstBidderIndex ? 5 : 0,
+      blindBid: false,
+    }));
+    current.scores[lastBidder].bid = state === 'last-bid' ? -1 : 10;
+  }
+
+  const hasRound = state !== 'standings' && state !== 'final';
   return {
     setup: { players, decks: 10, maxRounds: 17, firstPlayerIndex: 0 },
     rounds: Array.from({ length: CURRENT_ROUND - 1 }, (_, i) =>

@@ -17,6 +17,8 @@ const LONG_NAMES = NAMES.map((name) => `${name}Wolfeschlegelsteinhausenbergerdor
 const SCENE_TEXT: Record<TvState, RegExp> = {
   blind: /Blind bidding/,
   bidding: /Now bidding/,
+  'last-bid': /Can't bid 10/,
+  'forbidden-total': /Not ready to play/,
   playing: /Overbid|Underbid|Bids match/,
   standings: /Standings after round 14/,
   final: /Game over/,

@@ -55,6 +55,11 @@ export default function TvBiddingScene({
           .slice(-RECENT_BID_COUNT)
       : orderedIndices;
 
+  function getHeroLabel() {
+    if (currentBidder !== null) return "Now bidding";
+    return isTotalForbidden ? "Not ready to play" : "Ready to play";
+  }
+
   function renderNote() {
     if (isTotalForbidden) {
       return <TvWarning text={`Bids can't total ${tricksAvailable}`} />;
@@ -77,7 +82,7 @@ export default function TvBiddingScene({
     >
       <div className="flex-1 min-w-0 flex flex-col gap-[2.2vh]">
         <TvHero
-          label={currentBidder === null ? "Ready to play" : "Now bidding"}
+          label={getHeroLabel()}
           text={currentBidder === null ? "Bids are in" : names[currentBidder]}
         />
         <div className="flex items-center justify-between gap-[3vw] leading-[1.05] whitespace-nowrap">
@@ -120,7 +125,8 @@ export default function TvBiddingScene({
 
 function TvWarning({ text }: { text: string }) {
   return (
-    <span className="rounded-[1.6vh] bg-tv-miss px-[2vw] py-[1vh] text-[7vh] text-white animate-tv-pop motion-reduce:animate-none">
+    // Wraps so it never runs under the leaderboard
+    <span className="rounded-[1.6vh] bg-tv-miss px-[2vw] py-[1vh] text-[6vh] text-center text-balance whitespace-normal text-white animate-tv-pop motion-reduce:animate-none">
       {text}
     </span>
   );
