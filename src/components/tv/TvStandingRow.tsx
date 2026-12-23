@@ -1,5 +1,6 @@
 import type { Standing } from "../../utils/ranking";
-import { formatDelta } from "../../utils/tvLayout";
+import { isNewLeader } from "../../utils/ranking";
+import { TV_LEADER_REVEAL_MS, formatDelta } from "../../utils/tvLayout";
 import AnimatedScore from "./AnimatedScore";
 import FitText from "./FitText";
 
@@ -13,6 +14,7 @@ export default function TvStandingRow({
   highlight: "top" | "bottom" | null;
 }) {
   const { playerIndex, rank, movement, delta, previousTotal, total } = standing;
+  const isNewTop = isNewLeader(standing);
   const isTop = highlight === "top";
   const rankColor = isTop
     ? ""
@@ -33,10 +35,29 @@ export default function TvStandingRow({
         isTop ? "bg-tv-gold text-tv-on-gold" : "bg-tv-tile"
       } ${
         highlight === "bottom" ? "ring-[0.5vh] ring-inset ring-tv-low" : ""
+      } ${
+        isNewTop
+          ? "relative z-10 animate-tv-crown motion-reduce:animate-none"
+          : ""
       }`}
+      style={
+        isNewTop ? { animationDelay: `${TV_LEADER_REVEAL_MS}ms` } : undefined
+      }
     >
       <div className="h-full flex items-center gap-[0.45em] px-[0.5em] text-[length:min(58cqh,7.6cqw)] leading-[1.18]">
-        <span className={`flex-none w-[1.35em] ${rankColor}`}>{rank}</span>
+        <span className={`flex-none w-[1.35em] ${rankColor}`}>
+          {isNewTop ? (
+            <span
+              role="img"
+              aria-label="New leader"
+              className="inline-block rounded-[0.3em] bg-tv-deep px-[0.15em] text-[0.8em]"
+            >
+              👑
+            </span>
+          ) : (
+            rank
+          )}
+        </span>
         <FitText text={name} className="flex-1" />
         <span
           className={`flex-none w-[1.7em] text-right text-[0.72em] ${getChangeColor(

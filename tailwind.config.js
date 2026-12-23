@@ -79,6 +79,12 @@ export default {
           from: { transform: "perspective(600px) rotateX(90deg)" },
         },
         "tv-rise": { from: { transform: "translateY(40%)", opacity: "0" } },
+        "tv-crown": {
+          "50%": {
+            transform: "scale(1.03)",
+            boxShadow: "0 0 5vh rgb(255 200 60 / 0.8)",
+          },
+        },
         "tv-fade": { from: { opacity: "0" } },
         "tv-confetti": {
           from: { transform: "translateY(-10vh) rotate(0deg)" },
@@ -91,6 +97,7 @@ export default {
         "tv-pop": "tv-pop 0.4s ease-out",
         "tv-flip": "tv-flip 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards",
         "tv-rise": "tv-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards",
+        "tv-crown": "tv-crown 0.8s ease-in-out 4",
         "tv-fade": "tv-fade 0.4s ease-out",
         "tv-confetti": "tv-confetti 4s linear 3 backwards",
       },

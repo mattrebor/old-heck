@@ -2,12 +2,14 @@ import { useLayoutEffect, useRef } from "react";
 import type { Standing } from "../../utils/ranking";
 import { prefersReducedMotion } from "../../utils/motion";
 import {
+  TV_LEADER_REVEAL_MS,
   TV_MIN_PLAYERS_FOR_BOTTOM_THREE,
   getStandingsColumns,
 } from "../../utils/tvLayout";
 import TvStandingRow from "./TvStandingRow";
 
-const SLIDE_DELAY_MS = 1700;
+const SLIDE_MS = 900;
+const SLIDE_DELAY_MS = TV_LEADER_REVEAL_MS - SLIDE_MS;
 
 function getHighlight(
   position: number,
@@ -54,7 +56,7 @@ export default function TvStandingsList({
     });
     const timer = setTimeout(() => {
       rows.forEach((row) => {
-        row.style.transition = "transform 0.9s cubic-bezier(0.3, 0.9, 0.3, 1)";
+        row.style.transition = `transform ${SLIDE_MS}ms cubic-bezier(0.3, 0.9, 0.3, 1)`;
         row.style.transform = "";
       });
     }, SLIDE_DELAY_MS);

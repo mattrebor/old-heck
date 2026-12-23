@@ -21,6 +21,7 @@ const SCENE_TEXT: Record<TvState, RegExp> = {
   'forbidden-total': /Not ready to play/,
   playing: /Overbid|Underbid|Bids match/,
   standings: /Standings after round 14/,
+  'new-leader': /New leader!/,
   final: /Game over/,
 };
 

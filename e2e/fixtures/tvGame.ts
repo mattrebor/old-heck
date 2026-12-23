@@ -1,5 +1,6 @@
 import type { Game, Round } from '../../src/types';
 import { calculateOldHeckScore } from '../../src/scoring';
+import { calculateStandings } from '../../src/utils/ranking';
 
 export type TvState =
   | 'blind'
@@ -8,6 +9,7 @@ export type TvState =
   | 'forbidden-total'
   | 'playing'
   | 'standings'
+  | 'new-leader'
   | 'final';
 
 const CURRENT_ROUND = 15;
@@ -71,12 +73,19 @@ export function buildTvGame(state: TvState, players: string[]): Omit<Game, 'id'>
     current.scores[lastBidder].bid = state === 'last-bid' ? -1 : 10;
   }
 
-  const hasRound = state !== 'standings' && state !== 'final';
+  const hasRound = !['standings', 'new-leader', 'final'].includes(state);
+  const rounds = Array.from({ length: CURRENT_ROUND - 1 }, (_, i) =>
+    createScoredRound(i + 1, players)
+  );
+  if (state === 'new-leader') {
+    // Enough points to take whoever was last past everyone else
+    const last = calculateStandings(rounds.slice(0, -1), players.length).at(-1)!;
+    rounds[rounds.length - 1].scores[last.playerIndex].score = 200;
+  }
+
   return {
     setup: { players, decks: 10, maxRounds: 17, firstPlayerIndex: 0 },
-    rounds: Array.from({ length: CURRENT_ROUND - 1 }, (_, i) =>
-      createScoredRound(i + 1, players)
-    ),
+    rounds,
     ...(hasRound && { inProgressRound: current }),
     currentPhase:
       state === 'playing' ? 'results' : hasRound ? 'bidding' : 'score-review',

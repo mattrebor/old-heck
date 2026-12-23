@@ -24,6 +24,16 @@ export function calculateRanks(totals: number[]): number[] {
 }
 
 /**
+ * Check whether a player reached first place in the latest round, alone or tied
+ *
+ * @param standing - The player's place in the leaderboard
+ * @returns True if the player is first now but wasn't before
+ */
+export function isNewLeader(standing: Standing): boolean {
+  return standing.rank === 1 && standing.movement > 0;
+}
+
+/**
  * Build the leaderboard after the given rounds, best score first
  *
  * @param rounds - Completed rounds

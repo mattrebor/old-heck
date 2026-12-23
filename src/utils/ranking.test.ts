@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Round } from "../types";
-import { calculateRanks, calculateStandings } from "./ranking";
+import { calculateRanks, calculateStandings, isNewLeader } from "./ranking";
 
 function createRoundWithScores(roundNumber: number, scores: number[]): Round {
   return {
@@ -60,5 +60,40 @@ describe("calculateStandings", () => {
       [1, 0],
       [1, 0],
     ]);
+  });
+});
+
+describe("isNewLeader", () => {
+  function getNewLeaders(...scoresByRound: number[][]): number[] {
+    const rounds = scoresByRound.map((scores, i) => ({
+      roundNumber: i + 1,
+      firstBidderIndex: 0,
+      scores: scores.map((score, player) => ({
+        name: `Player ${player}`,
+        bid: 0,
+        met: true,
+        blindBid: false,
+        score,
+      })),
+    }));
+    return calculateStandings(rounds, scoresByRound[0].length)
+      .filter(isNewLeader)
+      .map((s) => s.playerIndex);
+  }
+
+  it("should find a player who overtakes the leader", () => {
+    expect(getNewLeaders([20, 10], [0, 30])).toEqual([1]);
+  });
+
+  it("should find a player who catches up with the leader", () => {
+    expect(getNewLeaders([20, 10], [0, 10])).toEqual([1]);
+  });
+
+  it("should not count a leader who stays first", () => {
+    expect(getNewLeaders([20, 10], [10, 10])).toEqual([]);
+  });
+
+  it("should not count anyone after the first round", () => {
+    expect(getNewLeaders([20, 10])).toEqual([]);
   });
 });

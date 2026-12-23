@@ -1,3 +1,6 @@
+/** When standings rows have reached their new places and a new leader is shown */
+export const TV_LEADER_REVEAL_MS = 2600;
+
 export const TV_PLAYERS_PER_PAGE = 24;
 export const TV_MAX_PLAYERS_WITH_SIDEBAR = 16;
 export const TV_MIN_PLAYERS_FOR_BOTTOM_THREE = 8;
