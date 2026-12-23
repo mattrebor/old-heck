@@ -32,7 +32,7 @@ async function findLayoutProblems(page: Page, allowEllipsis: boolean): Promise<s
     while (walker.nextNode()) {
       const text = walker.currentNode.textContent?.trim();
       const element = walker.currentNode.parentElement;
-      if (!text || !element || element.closest('button, script, [aria-hidden="true"]')) continue;
+      if (!text || !element || element.closest('script, [aria-hidden="true"]')) continue;
 
       const range = document.createRange();
       range.selectNodeContents(walker.currentNode);
@@ -75,6 +75,10 @@ test.describe('TV view', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
 
       for (const [kind, names] of [['normal', NAMES], ['long', LONG_NAMES]] as const) {
+        // Many laptops are 16:10, which leaves less width for the same height
+        await page.setViewportSize(
+          kind === 'normal' ? { width: 1920, height: 1080 } : { width: 1440, height: 900 }
+        );
         for (const state of Object.keys(SCENE_TEXT) as TvState[]) {
           const gameId = `tv-${playerCount}-${kind}-${state}`;
           await seedTvGame(gameId, buildTvGame(state, names.slice(0, playerCount)));
@@ -89,7 +93,7 @@ test.describe('TV view', () => {
     });
   }
 
-  test('should follow a game live and hold the standings between rounds', async ({ page }) => {
+  test('should follow a game live', async ({ page }) => {
     const players = NAMES.slice(0, 4);
     const gameId = 'tv-live';
     const bidding = buildTvGame('bidding', players);
@@ -109,25 +113,14 @@ test.describe('TV view', () => {
     await seedTvGame(gameId, { ...standings, rounds });
     await expect(page.getByText('Standings after round 15')).toBeVisible();
 
-    // The next round starts at once: standings stay up until someone bids blind
+    // Starting the next round moves the TV on without waiting
     const blind = buildTvGame('blind', players);
-    const untouched = blind.inProgressRound!.scores.map((ps) => ({
-      ...ps,
-      bid: -1,
-      blindBid: false,
-    }));
-    const nextRound = { ...blind.inProgressRound!, roundNumber: 16, scores: untouched };
-    await seedTvGame(gameId, { ...blind, rounds, inProgressRound: nextRound });
-    await page.waitForTimeout(1000);
-    await expect(page.getByText('Standings after round 15')).toBeVisible();
-
-    const declared = untouched.map((ps, i) => (i === 1 ? { ...ps, blindBid: true } : ps));
     await seedTvGame(gameId, {
       ...blind,
       rounds,
-      inProgressRound: { ...nextRound, scores: declared },
+      inProgressRound: { ...blind.inProgressRound!, roundNumber: 16 },
     });
-    await expect(page.getByText('Going blind')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('Blind bids?')).toBeVisible({ timeout: 2000 });
   });
 
   test('should open from the share dialog and go full screen', async ({ page, context }) => {

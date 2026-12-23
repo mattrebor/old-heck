@@ -32,10 +32,3 @@ export function getTvScene({
   if (currentPhase === "results") return "playing";
   return biddingPhase === "regular-bid-entry" ? "bidding" : "blind";
 }
-
-/**
- * Check whether anyone has declared blind or entered a bid this round
- */
-export function hasBidActivity(round: Round | null): boolean {
-  return round?.scores.some((ps) => ps.blindBid || ps.bid >= 0) ?? false;
-}

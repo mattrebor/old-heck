@@ -1,12 +1,11 @@
 import type { GameSetup, Round } from "../../types";
 import type { GameSubscriptionState } from "../../hooks/useGameSubscription";
-import { useStandingsHold } from "../../hooks/useStandingsHold";
 import { calculateStandings } from "../../utils/ranking";
 import {
   TV_MAX_PLAYERS_WITH_SIDEBAR,
   getDisplayNames,
 } from "../../utils/tvLayout";
-import { getTvScene, hasBidActivity } from "../../utils/tvScene";
+import { getTvScene } from "../../utils/tvScene";
 import TvBiddingScene from "./TvBiddingScene";
 import TvBlindScene from "./TvBlindScene";
 import TvFinalScene from "./TvFinalScene";
@@ -39,21 +38,16 @@ export default function TvStage({
   completedRounds: Round[];
   currentRound: Round | null;
 }) {
-  const isHoldingStandings = useStandingsHold(completedRounds.length);
   const names = getDisplayNames(setup.players);
   const standings = calculateStandings(completedRounds, setup.players.length);
 
-  const liveScene = getTvScene({
+  const scene = getTvScene({
     gameStatus,
     currentPhase,
     biddingPhase,
     currentRound,
     completedRoundCount: completedRounds.length,
   });
-  const scene =
-    liveScene === "blind" && isHoldingStandings && !hasBidActivity(currentRound)
-      ? "standings"
-      : liveScene;
 
   if (scene === "waiting") {
     return <TvMessage message="Waiting for the game to start" />;

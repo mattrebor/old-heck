@@ -29,8 +29,25 @@ import PlayerAvatar from "../components/PlayerAvatar";
 type RoundPhase = "bidding" | "results" | "score-review" | "completed";
 
 // Constants
-const AUTO_SAVE_DEBOUNCE_MS = 500;
+const AUTO_SAVE_DEBOUNCE_MS = 250;
 const NAVIGATION_DELAY_MS = 500;
+
+async function saveRound(
+  gameId: string,
+  round: Round,
+  phase: "bidding" | "results",
+  biddingPhase?: "blind-declaration-and-entry" | "regular-bid-entry"
+): Promise<void> {
+  try {
+    await updateGameRound(gameId, {
+      inProgressRound: round,
+      currentPhase: phase,
+      ...(phase === "bidding" && biddingPhase && { biddingPhase }),
+    });
+  } catch (error) {
+    console.error(`Failed to auto-save ${phase}:`, error);
+  }
+}
 
 export default function GamePlayPage({
   isSharedAccess = false,
@@ -67,20 +84,8 @@ export default function GamePlayPage({
   const [editDecks, setEditDecks] = useState<number | "">(1);
   const [editFirstPlayerIndex, setEditFirstPlayerIndex] = useState<number>(0);
 
-  // Create debounced auto-save function for bid and result updates
-  const debouncedSaveRef = useRef(
-    debounce(async (gameId: string, round: Round, phase: "bidding" | "results", biddingPhase?: "blind-declaration-and-entry" | "regular-bid-entry") => {
-      try {
-        await updateGameRound(gameId, {
-          inProgressRound: round,
-          currentPhase: phase,
-          ...(phase === "bidding" && biddingPhase && { biddingPhase }),
-        });
-      } catch (error) {
-        console.error(`Failed to auto-save ${phase}:`, error);
-      }
-    }, AUTO_SAVE_DEBOUNCE_MS)
-  );
+  // Debounced auto-save for blind bids, which change with every keystroke
+  const debouncedSaveRef = useRef(debounce(saveRound, AUTO_SAVE_DEBOUNCE_MS));
 
   // Verify access and set up real-time game updates
   useEffect(() => {
@@ -261,8 +266,13 @@ export default function GamePlayPage({
     const updatedRound = { ...currentRound, scores: updatedScores };
     setCurrentRound(updatedRound);
 
-    // Auto-save with debouncing
-    debouncedSaveRef.current(gameId, updatedRound, currentPhase as "bidding" | "results", biddingPhase);
+    if (biddingPhase === "regular-bid-entry") {
+      // Each change is a single tap, so save it right away
+      debouncedSaveRef.current.cancel();
+      saveRound(gameId, updatedRound, "bidding", biddingPhase);
+    } else {
+      debouncedSaveRef.current(gameId, updatedRound, "bidding", biddingPhase);
+    }
   }
 
   function handleBiddingPhaseChange(phase: "blind-declaration-and-entry" | "regular-bid-entry") {
@@ -339,8 +349,8 @@ export default function GamePlayPage({
     const updatedRound = { ...currentRound, scores: updatedScores };
     setCurrentRound(updatedRound);
 
-    // Auto-save with debouncing
-    debouncedSaveRef.current(gameId, updatedRound, "results");
+    // A tap is a finished choice, so save it right away
+    saveRound(gameId, updatedRound, "results");
   }
 
   function handleBatchUpdateResults(updates: Array<{ playerIndex: number; madeBid: boolean }>) {
@@ -359,8 +369,8 @@ export default function GamePlayPage({
     const updatedRound = { ...currentRound, scores: updatedScores };
     setCurrentRound(updatedRound);
 
-    // Auto-save with debouncing
-    debouncedSaveRef.current(gameId, updatedRound, "results");
+    // A tap is a finished choice, so save it right away
+    saveRound(gameId, updatedRound, "results");
   }
 
   async function handleCompleteRound() {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { createRound } from "./rounds";
-import { getTvScene, hasBidActivity } from "./tvScene";
+import { getTvScene } from "./tvScene";
 
 const round = createRound(
   { players: ["Alice", "Bob"], decks: 1, maxRounds: 25, firstPlayerIndex: 0 },
@@ -40,22 +40,5 @@ describe("getTvScene", () => {
     expect(
       getTvScene({ ...baseState, currentRound: null, completedRoundCount: 0 })
     ).toBe("waiting");
-  });
-});
-
-describe("hasBidActivity", () => {
-  it("should be false for no round or an untouched round", () => {
-    expect(hasBidActivity(null)).toBe(false);
-    expect(hasBidActivity(round)).toBe(false);
-  });
-
-  it("should count a bid of zero and a blind declaration", () => {
-    const [first, second] = round.scores;
-    expect(
-      hasBidActivity({ ...round, scores: [{ ...first, bid: 0 }, second] })
-    ).toBe(true);
-    expect(
-      hasBidActivity({ ...round, scores: [first, { ...second, blindBid: true }] })
-    ).toBe(true);
   });
 });

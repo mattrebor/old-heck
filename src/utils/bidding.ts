@@ -1,5 +1,8 @@
 import type { PlayerScore } from "../types";
 
+/** How long a bid must stay unchanged before moving on to the next bidder */
+export const BID_SETTLE_MS = 1000;
+
 /**
  * Bidding validation state interface
  */

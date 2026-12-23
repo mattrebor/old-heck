@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import {
-  getFirestore,
+  initializeFirestore,
   connectFirestoreEmulator,
   updateDoc,
   doc,
@@ -19,9 +19,11 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from "firebase/auth";
+import type { FirestoreSettings } from "firebase/firestore";
 import type { Game, GameSetup, Round, ShareToken } from "./types";
 import { getAnalytics } from "firebase/analytics";
 import { nanoid } from "nanoid";
+import { prefersXhrTransport } from "./utils/transport";
 import { getShareSession, createShareSession } from "./utils/shareAccess";
 
 const firebaseConfig = {
@@ -35,7 +37,12 @@ const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
+
+// The SDK honors useFetchStreams but leaves it out of its published type
+const firestoreSettings: FirestoreSettings & { useFetchStreams: boolean } = {
+  useFetchStreams: !prefersXhrTransport(navigator),
+};
+export const db = initializeFirestore(app, firestoreSettings);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 

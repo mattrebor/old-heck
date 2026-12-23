@@ -27,14 +27,25 @@ export default function TvBiddingScene({
   const viewModel = useBiddingViewModel(round);
   if (!viewModel) return null;
 
-  const { orderedIndices, nonBlindOrderedIndices, totalBids, tricksAvailable } =
-    viewModel;
+  const {
+    orderedIndices,
+    nonBlindOrderedIndices,
+    nextBidderIndex: currentBidder,
+    totalBids,
+    tricksAvailable,
+  } = viewModel;
   const playerCount = round.scores.length;
-  const [currentBidder, nextBidder] = nonBlindOrderedIndices.filter(
-    (i) => round.scores[i].bid < 0
+  // The current bidder may already have a bid that is still being adjusted
+  const isAdjusting =
+    currentBidder !== null && round.scores[currentBidder].bid >= 0;
+  const nextBidder = nonBlindOrderedIndices.find(
+    (i) => i !== currentBidder && round.scores[i].bid < 0
   );
-  const allBidsIn = currentBidder === undefined;
-  const forbiddenBid = getForbiddenBid(round.scores, tricksAvailable);
+  const forbiddenBid = isAdjusting
+    ? null
+    : getForbiddenBid(round.scores, tricksAvailable);
+  const isTotalForbidden =
+    totalBids === tricksAvailable && round.scores.every((ps) => ps.bid >= 0);
 
   // Big groups don't fit in full, so show only the most recent bids
   const chipIndices =
@@ -45,13 +56,13 @@ export default function TvBiddingScene({
       : orderedIndices;
 
   function renderNote() {
-    if (allBidsIn && totalBids === tricksAvailable) {
+    if (isTotalForbidden) {
       return <TvWarning text={`Bids can't total ${tricksAvailable}`} />;
     }
     if (forbiddenBid !== null) {
       return <TvWarning text={`Can't bid ${forbiddenBid}`} />;
     }
-    if (allBidsIn) return null;
+    if (currentBidder === null) return null;
     return (
       <span className="text-[6vh] text-tv-soft truncate">
         {nextBidder === undefined ? "Last to bid" : `Next: ${names[nextBidder]}`}
@@ -66,8 +77,8 @@ export default function TvBiddingScene({
     >
       <div className="flex-1 min-w-0 flex flex-col gap-[2.2vh]">
         <TvHero
-          label={allBidsIn ? "Ready to play" : "Now bidding"}
-          text={allBidsIn ? "Bids are in" : names[currentBidder]}
+          label={currentBidder === null ? "Ready to play" : "Now bidding"}
+          text={currentBidder === null ? "Bids are in" : names[currentBidder]}
         />
         <div className="flex items-center justify-between gap-[3vw] leading-[1.05] whitespace-nowrap">
           <span data-testid="tv-bid-count" className="flex-none text-[15vh]">

@@ -3,12 +3,11 @@ import type { Round } from "../types";
 import BlindBiddingPhase from "./bid/BlindBiddingPhase";
 import RegularBiddingPhase from "./bid/RegularBiddingPhase";
 import {
+  BID_SETTLE_MS,
   getOrderedPlayerIndices,
   getNextBidder,
   calculateBiddingValidation,
 } from "../utils/bidding";
-
-const BID_ADVANCE_DELAY_MS = 1500; // 1.5 second delay before moving to next bidder
 
 export default function BidCollector({
   round,
@@ -32,7 +31,7 @@ export default function BidCollector({
     round.scores.map((ps) => ps.blindBid)
   );
 
-  // Local bid state for regular bidding (not saved to Firebase until timer expires)
+  // Local bid state for regular bidding
   const [localBids, setLocalBids] = useState<number[]>(
     round.scores.map(ps => ps.bid)
   );
@@ -228,19 +227,17 @@ export default function BidCollector({
       activeBidIndexRef.current = null;
     }
 
-    // Update local bid state (not saved to Firebase yet)
+    // Send every change right away so spectators see bids as they are adjusted
     const updatedBids = [...localBids];
     updatedBids[index] = bid;
     setLocalBids(updatedBids);
+    onUpdate(index, bid, false);
 
     // Always start timer when a valid bid is entered
-    // The timer allows 2 seconds for adjustments before saving and advancing
+    // The timer allows a moment for adjustments before advancing
     if (bid >= 0) {
       activeBidIndexRef.current = index; // Track which index has active timer
       bidTimerRef.current = setTimeout(() => {
-        // Save the bid to Firebase
-        onUpdate(index, bid, false);
-
         // Find next player who needs to bid using updated bids
         const updatedScores = round.scores.map((ps, i) => ({
           ...ps,
@@ -261,7 +258,7 @@ export default function BidCollector({
         setActiveBidderIndex(nextBidder);
         bidTimerRef.current = null;
         activeBidIndexRef.current = null; // Clear active index when timer completes
-      }, BID_ADVANCE_DELAY_MS);
+      }, BID_SETTLE_MS);
     }
   }
 
@@ -278,29 +275,15 @@ export default function BidCollector({
       completingSafetyRef.current = null;
     }, 2000);
 
-    // Flush any pending bid before completing
+    // Bids are already saved, so there is no need to wait for the last one to settle
     if (bidTimerRef.current) {
       clearTimeout(bidTimerRef.current);
       bidTimerRef.current = null;
-
-      // Save pending bid immediately
-      const pendingIndex = activeBidIndexRef.current;
-      if (pendingIndex !== null && localBids[pendingIndex] >= 0) {
-        onUpdate(pendingIndex, localBids[pendingIndex], false);
-      }
       activeBidIndexRef.current = null;
-
-      // Wait a brief moment for the state update to propagate
-      // This ensures the bid is saved before transitioning to results phase
-      setTimeout(() => {
-        onComplete();
-        // If completion succeeds, component will unmount and timeout will be cleared
-      }, 100);
-    } else {
-      // No pending bids, can complete immediately
-      onComplete();
-      // If completion succeeds, component will unmount and timeout will be cleared
     }
+
+    // If completion succeeds, component will unmount and timeout will be cleared
+    onComplete();
   }
 
   // PHASE 1: Blind Bid Declaration and Entry (Combined)
