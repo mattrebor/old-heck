@@ -29,7 +29,9 @@ export default function TvShell({
   const [showScores, toggleScores] = useStoredFlag(SHOW_SCORES_KEY);
 
   const isCompact = isTouch || isPortrait;
-  const canFullscreen = document.fullscreenEnabled && !isHomeScreenApp;
+  const hasExitButton = isCompact && isFullscreen;
+  const canFullscreen =
+    document.fullscreenEnabled && !isHomeScreenApp && !hasExitButton;
   const buttonProps = { isVisible: isPointerActive, isCompact };
 
   const controls = (
@@ -62,10 +64,15 @@ export default function TvShell({
         controls,
         isCompact,
         isPortrait,
+        hasExitButton,
         showScores: showScores || !isCompact,
       }}
     >
-      <div className={isPointerActive ? "" : "cursor-none"}>{children}</div>
+      <div
+        className={`${isCompact ? "tv-bright" : ""} ${
+          isPointerActive ? "" : "cursor-none"
+        }`}
+      >{children}</div>
     </TvShellContext.Provider>
   );
 }

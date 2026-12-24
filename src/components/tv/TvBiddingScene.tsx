@@ -4,6 +4,7 @@ import type { Round } from "../../types";
 import { useBiddingViewModel } from "../../hooks/useBiddingViewModel";
 import { getForbiddenBid } from "../../utils/bidding";
 import { TV_MAX_PLAYERS_WITH_SIDEBAR } from "../../utils/tvLayout";
+import FitText from "./FitText";
 import TvBidChip from "./TvBidChip";
 import TvBidStatus from "./TvBidStatus";
 import TvHero from "./TvHero";
@@ -59,7 +60,8 @@ export default function TvBiddingScene({
           .slice(-RECENT_BID_COUNT)
       : orderedIndices;
 
-  // Without the leaderboard there is room for the status beside a bigger count
+  // Without the leaderboard there is room for a bigger count and status. The
+  // status goes in the hero, since beside the count it can run out of width.
   const isRoomy = isCompact && !showScores;
   const status = (
     <TvBidStatus
@@ -82,6 +84,22 @@ export default function TvBiddingScene({
       return <TvWarning text={`Can't bid ${forbiddenBid}`} />;
     }
     if (currentBidder === null) return null;
+    if (isCompact) {
+      const next = nextBidder === undefined ? null : names[nextBidder];
+      // Two lines beside the leaderboard, where there is little width
+      const lines = isRoomy
+        ? [next ? `Next: ${next}` : "Last to bid"]
+        : next
+        ? ["Next:", next]
+        : ["Last", "to bid"];
+      return (
+        <div className="flex-1 portrait:flex-auto min-w-0 text-right text-tv-soft">
+          {lines.map((line) => (
+            <FitText key={line} text={line} className="text-[6vmin]" />
+          ))}
+        </div>
+      );
+    }
     return (
       <span className="text-[6vmin] text-tv-soft truncate">
         {nextBidder === undefined ? "Last to bid" : `Next: ${names[nextBidder]}`}
@@ -98,11 +116,12 @@ export default function TvBiddingScene({
         <TvHero
           label={getHeroLabel()}
           text={currentBidder === null ? "Bids are in" : names[currentBidder]}
+          aside={isRoomy && status}
         />
         <div className="flex portrait:flex-wrap items-center justify-between gap-[3vw] leading-[1.05] whitespace-nowrap">
           <span
             data-testid="tv-bid-count"
-            className={`flex-none ${isRoomy ? "text-[22vmin]" : "text-[15vmin]"}`}
+            className={`flex-none ${isRoomy ? "text-[20vmin]" : "text-[15vmin]"}`}
           >
             <span
               key={totalBids}
@@ -115,14 +134,7 @@ export default function TvBiddingScene({
               <span className="text-[6vmin] text-tv-soft"> bid</span>
             )}
           </span>
-          {isRoomy ? (
-            <div className="min-w-0 flex flex-col items-end portrait:items-start gap-[1.5vmin] text-[7vmin]">
-              {status}
-              {renderNote()}
-            </div>
-          ) : (
-            renderNote()
-          )}
+          {renderNote()}
         </div>
         {!isCompact && chipIndices.length > 0 && (
           <div

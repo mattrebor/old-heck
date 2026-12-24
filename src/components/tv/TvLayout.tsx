@@ -15,7 +15,7 @@ export default function TvLayout({
   status?: ReactNode;
   children: ReactNode;
 }) {
-  const { controls } = useContext(TvShellContext);
+  const { controls, hasExitButton } = useContext(TvShellContext);
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-tv-felt text-tv-ink font-bold flex flex-col gap-[2.2vmin] px-[2.4vw] py-[3vmin] select-none">
@@ -25,7 +25,9 @@ export default function TvLayout({
       >
         ♠
       </span>
-      <div className="relative flex portrait:flex-wrap justify-between items-baseline gap-[2vw] text-[5.4vmin] leading-[1.15] whitespace-nowrap">
+      <div className={`relative flex portrait:flex-wrap justify-between items-baseline gap-[2vw] text-[min(5.4vmin,3.5vw)] portrait:text-[5.4vmin] leading-[1.15] whitespace-nowrap ${
+          hasExitButton ? "pl-[80px]" : ""
+        }`}>
         <h1 className="min-w-0 truncate text-tv-soft">{title}</h1>
         {controls}
         <div className="flex-none">{status}</div>
