@@ -325,7 +325,7 @@ The app provides a seamless flow with automatic progression between phases:
 - In the Share dialog, click "Open TV View" on the laptop connected to your TV (or go to `/game/:gameId/tv`; no sign-in needed)
 - Press **F** or use the on-screen button for full screen. The button sits in the top bar, and it and the cursor hide when the mouse is idle, and the screen stays awake where the browser supports it
 - Shows one thing at a time and follows the game by itself:
-  - **Bidding**: who is up, who is next, tricks bid so far, how far over or under the bids are, and the bid the last player can't make
+  - **Bidding**: who is up, who is next, tricks bid so far, how far over (🔥 orange) or under (❄️ blue) the bids are, with a glow when they swing from one to the other, and the bid the last player can't make
   - **Playing**: who starts and everyone's bid, turning green or red as results are entered
   - **Between rounds**: full standings with points gained and places moved, rows sliding to their new places, and a crown for a new leader, until the next round starts
   - **Game over**: the podium, alternating with the final standings
