@@ -96,6 +96,45 @@ test.describe('TV view', () => {
     });
   }
 
+  test.describe('on an iPad', () => {
+    test.use({ hasTouch: true, isMobile: true });
+    // In Safari with its bars showing
+    const SIZES = { landscape: { width: 1180, height: 746 }, portrait: { width: 820, height: 1106 } };
+
+    for (const playerCount of [2, 6, 8, 13, 16, 30]) {
+      test(`should fit ${playerCount} players on an iPad in every scene`, async ({ page }) => {
+        test.setTimeout(60000);
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+
+        for (const state of Object.keys(SCENE_TEXT) as TvState[]) {
+          const gameId = `ipad-${playerCount}-${state}`;
+          await page.setViewportSize(SIZES.landscape);
+          await seedTvGame(gameId, buildTvGame(state, NAMES.slice(0, playerCount)));
+          await page.goto(`/game/${gameId}/tv`);
+          await expect(page.getByText(SCENE_TEXT[state]).first()).toBeVisible();
+          await page.evaluate(() => document.fonts.ready);
+
+          const scoresButton = page.getByTestId('tv-scores-button');
+          const hasScoresButton = (await scoresButton.count()) > 0;
+          for (const scores of hasScoresButton ? ['hidden', 'shown'] : ['none']) {
+            if (scores === 'shown') await scoresButton.dispatchEvent('click');
+            await expect(page.getByTestId('tv-mini-leaderboard')).toHaveCount(scores === 'shown' ? 1 : 0);
+            for (const [orientation, size] of Object.entries(SIZES)) {
+              await page.setViewportSize(size);
+              await page.waitForTimeout(100);
+              expect
+                .soft(await findLayoutProblems(page, false), `${state}, ${orientation}, scores ${scores}`)
+                .toEqual([]);
+              if (process.env.OUT) await page.screenshot({ path: `${process.env.OUT}/ip-${playerCount}-${state}-${orientation}-${scores}.png` });
+            }
+            await page.setViewportSize(SIZES.landscape);
+          }
+          if (hasScoresButton) await scoresButton.dispatchEvent('click');
+        }
+      });
+    }
+  });
+
   test('should follow a game live', async ({ page }) => {
     const players = NAMES.slice(0, 4);
     const gameId = 'tv-live';

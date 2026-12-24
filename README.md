@@ -330,7 +330,11 @@ The app provides a seamless flow with automatic progression between phases:
   - **Between rounds**: full standings with points gained and places moved, rows sliding to their new places, and a crown for a new leader, until the next round starts
   - **Game over**: the podium, alternating with the final standings
 - A small top 3 / bottom 3 leaderboard shows during rounds with up to 16 players (bottom 3 needs at least 8)
-- Groups over 24 are split into pages that rotate every 8 seconds
+- **On an iPad** (or any touch screen, or in portrait) the same link shows fewer things, much bigger:
+  - Rounds leave out the leaderboard and the row of everyone's bids. Tap the screen, then **Show scores** to add the leaderboard; the iPad remembers your choice
+  - Standings show 7 players at a time (12 in portrait) and rotate
+  - Use Share > **Add to Home Screen** in Safari to open it without the browser bars
+- On a TV, groups over 24 are split into pages that rotate every 8 seconds
 - Uses first names, adding an initial for duplicates. Long names shrink, then end in "…"
 
 **My Games Page**

@@ -1,3 +1,4 @@
+import { useContext } from "react";
 import type { ReactNode } from "react";
 import type { Round } from "../../types";
 import { useBiddingViewModel } from "../../hooks/useBiddingViewModel";
@@ -7,6 +8,7 @@ import TvBidChip from "./TvBidChip";
 import TvBidStatus from "./TvBidStatus";
 import TvHero from "./TvHero";
 import TvLayout from "./TvLayout";
+import { TvShellContext } from "./tvShellContext";
 
 const RECENT_BID_COUNT = 8;
 
@@ -25,6 +27,7 @@ export default function TvBiddingScene({
   names: string[];
   sidebar: ReactNode;
 }) {
+  const { isCompact, showScores } = useContext(TvShellContext);
   const viewModel = useBiddingViewModel(round);
   if (!viewModel) return null;
 
@@ -56,6 +59,16 @@ export default function TvBiddingScene({
           .slice(-RECENT_BID_COUNT)
       : orderedIndices;
 
+  // Without the leaderboard there is room for the status beside a bigger count
+  const isRoomy = isCompact && !showScores;
+  const status = (
+    <TvBidStatus
+      key={round.roundNumber}
+      totalBids={totalBids}
+      tricksAvailable={tricksAvailable}
+    />
+  );
+
   function getHeroLabel() {
     if (currentBidder !== null) return "Now bidding";
     return isTotalForbidden ? "Not ready to play" : "Ready to play";
@@ -70,7 +83,7 @@ export default function TvBiddingScene({
     }
     if (currentBidder === null) return null;
     return (
-      <span className="text-[6vh] text-tv-soft truncate">
+      <span className="text-[6vmin] text-tv-soft truncate">
         {nextBidder === undefined ? "Last to bid" : `Next: ${names[nextBidder]}`}
       </span>
     );
@@ -79,35 +92,41 @@ export default function TvBiddingScene({
   return (
     <TvLayout
       title={`Round ${round.roundNumber} of ${maxRounds}`}
-      status={
-        <TvBidStatus
-          key={round.roundNumber}
-          totalBids={totalBids}
-          tricksAvailable={tricksAvailable}
-        />
-      }
+      status={!isRoomy && status}
     >
-      <div className="flex-1 min-w-0 flex flex-col gap-[2.2vh]">
+      <div className="flex-1 min-w-0 flex flex-col gap-[2.2vmin]">
         <TvHero
           label={getHeroLabel()}
           text={currentBidder === null ? "Bids are in" : names[currentBidder]}
         />
-        <div className="flex items-center justify-between gap-[3vw] leading-[1.05] whitespace-nowrap">
-          <span data-testid="tv-bid-count" className="flex-none text-[15vh]">
+        <div className="flex portrait:flex-wrap items-center justify-between gap-[3vw] leading-[1.05] whitespace-nowrap">
+          <span
+            data-testid="tv-bid-count"
+            className={`flex-none ${isRoomy ? "text-[22vmin]" : "text-[15vmin]"}`}
+          >
             <span
               key={totalBids}
               className="inline-block animate-tv-pop motion-reduce:animate-none"
             >
               {totalBids}
             </span>{" "}
-            of {tricksAvailable}{" "}
-            <span className="text-[6vh] text-tv-soft">bid</span>
+            of {tricksAvailable}
+            {!isCompact && (
+              <span className="text-[6vmin] text-tv-soft"> bid</span>
+            )}
           </span>
-          {renderNote()}
+          {isRoomy ? (
+            <div className="min-w-0 flex flex-col items-end portrait:items-start gap-[1.5vmin] text-[7vmin]">
+              {status}
+              {renderNote()}
+            </div>
+          ) : (
+            renderNote()
+          )}
         </div>
-        {chipIndices.length > 0 && (
+        {!isCompact && chipIndices.length > 0 && (
           <div
-            className="grid gap-x-[1vw] gap-y-[1vh]"
+            className="grid gap-x-[1vw] gap-y-[1vmin]"
             style={{
               gridTemplateColumns: `repeat(${getChipColumns(
                 playerCount
@@ -133,7 +152,7 @@ export default function TvBiddingScene({
 function TvWarning({ text }: { text: string }) {
   return (
     // Wraps so it never runs under the leaderboard
-    <span className="rounded-[1.6vh] bg-tv-miss px-[2vw] py-[1vh] text-[6vh] text-center text-balance whitespace-normal text-white animate-tv-pop motion-reduce:animate-none">
+    <span className="rounded-[1.6vmin] bg-tv-miss px-[2vw] py-[1vmin] text-[6vmin] text-center text-balance whitespace-normal text-white animate-tv-pop motion-reduce:animate-none">
       {text}
     </span>
   );

@@ -47,6 +47,33 @@ export function paginate<T>(items: T[], maxPerPage: number): T[][] {
 }
 
 /**
+ * Players per page on a tablet, where rows and tiles must be bigger
+ */
+export function getCompactPageSizes(isPortrait: boolean): {
+  tiles: number;
+  standings: number;
+} {
+  return { tiles: 16, standings: isPortrait ? 12 : 7 };
+}
+
+/**
+ * Number of columns in the grid of bid tiles on a tablet
+ *
+ * @param tileCount - Tiles on the page, at most 16
+ * @param isNarrow - In portrait, or beside the leaderboard
+ */
+export function getCompactTileColumns(
+  tileCount: number,
+  isNarrow: boolean
+): number {
+  if (tileCount <= 4) return Math.min(2, tileCount);
+  if (tileCount <= 6) return isNarrow ? 2 : 3;
+  if (tileCount <= 8) return isNarrow ? 3 : 4;
+  if (isNarrow) return tileCount <= 12 ? 3 : 4;
+  return tileCount <= 10 ? 5 : tileCount <= 12 ? 4 : tileCount <= 15 ? 5 : 4;
+}
+
+/**
  * Number of columns in the grid of bid tiles
  */
 export function getTileColumns(tileCount: number): number {

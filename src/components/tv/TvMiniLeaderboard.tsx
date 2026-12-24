@@ -1,9 +1,11 @@
+import { useContext } from "react";
 import type { Standing } from "../../utils/ranking";
 import {
   TV_MIN_PLAYERS_FOR_BOTTOM_THREE,
   formatScore,
 } from "../../utils/tvLayout";
 import FitText from "./FitText";
+import { TvShellContext } from "./tvShellContext";
 
 function LeaderboardGroup({
   title,
@@ -16,20 +18,24 @@ function LeaderboardGroup({
   names: string[];
   rankClass: string;
 }) {
+  const { isCompact } = useContext(TvShellContext);
+
   return (
-    <>
-      <h2 className="text-[4vh] text-tv-soft">{title}</h2>
+    <div className="flex-1 min-w-0 flex flex-col">
+      <h2 className="text-[4vmin] text-tv-soft">{title}</h2>
       {standings.map(({ playerIndex, rank, total }) => (
         <div
           key={playerIndex}
-          className="flex-1 max-h-[11vh] flex items-center gap-[0.9vw]"
+          className="flex-1 max-h-[11vmin] flex items-center gap-[0.9vw]"
         >
-          <span className={`flex-none w-[1.7em] ${rankClass}`}>{rank}</span>
+          <span className={`flex-none ${
+              isCompact ? "w-[1.1em]" : "w-[1.7em]"
+            } ${rankClass}`}>{rank}</span>
           <FitText text={names[playerIndex]} className="flex-1" />
           <span className="flex-none">{formatScore(total)}</span>
         </div>
       ))}
-    </>
+    </div>
   );
 }
 
@@ -43,10 +49,16 @@ export default function TvMiniLeaderboard({
   standings: Standing[];
   names: string[];
 }) {
+  const { isCompact } = useContext(TvShellContext);
+
   return (
     <aside
       data-testid="tv-mini-leaderboard"
-      className="w-[25vw] flex-none flex flex-col rounded-[2.4vh] bg-tv-deep px-[1.5vw] py-[2vh] text-[4.6vh] leading-[1.18]"
+      className={`flex-none flex flex-col portrait:flex-row portrait:gap-[4vw] rounded-[2.4vmin] bg-tv-deep px-[1.5vw] py-[2vmin] leading-[1.18] ${
+        isCompact
+          ? "w-[31vw] portrait:w-full text-[6vmin]"
+          : "w-[25vw] text-[4.6vmin]"
+      }`}
     >
       <LeaderboardGroup
         title={`Top ${Math.min(3, standings.length)}`}
@@ -56,7 +68,7 @@ export default function TvMiniLeaderboard({
       />
       {standings.length >= TV_MIN_PLAYERS_FOR_BOTTOM_THREE && (
         <>
-          <hr className="my-[1.4vh] border-t-[0.3vh] border-tv-tile" />
+          <hr className="portrait:hidden my-[1.4vmin] border-t-[0.3vmin] border-tv-tile" />
           <LeaderboardGroup
             title="Bottom 3"
             standings={standings.slice(-3)}

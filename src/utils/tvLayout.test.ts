@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { getCompactTileColumns } from "./tvLayout";
 import {
   formatDelta,
   formatScore,
@@ -57,5 +58,14 @@ describe("score formatting", () => {
     expect(formatDelta(11)).toBe("+11");
     expect(formatDelta(-11)).toBe("−11");
     expect(formatDelta(0)).toBe("0");
+  });
+});
+
+describe("getCompactTileColumns", () => {
+  it("should keep a full page to four rows, or six when narrow", () => {
+    for (let count = 1; count <= 16; count++) {
+      expect(Math.ceil(count / getCompactTileColumns(count, false))).toBeLessThanOrEqual(4);
+      expect(Math.ceil(count / getCompactTileColumns(count, true))).toBeLessThanOrEqual(6);
+    }
   });
 });
