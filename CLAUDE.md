@@ -190,9 +190,12 @@ Provides visual feedback to spectators when:
 2. Click button → `navigate("/", { state: { setup } })`
 3. GameSetupPage reads `location.state?.setup` and pre-fills:
    - `setDecks(prefillSetup?.decks ?? 1)`
-   - `setPlayers(prefillSetup?.players ?? ["Player 1", "Player 2"])`
-   - `setFirstPlayerIndex(prefillSetup?.firstPlayerIndex ?? 0)`
+   - `seating` = `{ players, firstPlayerIndex }` (a fresh game starts with no players)
 4. User can review/edit before clicking "Start Game"
+
+**Seating (`components/setup/SeatingEditor`)**
+
+Used by both GameSetupPage and `EditSetupDialog`. All seat changes go through the pure functions in `utils/seating.ts`, which keep `firstPlayerIndex` on the same person. `useFrequentPlayers` reads names from the user's last 50 games.
 
 **Game Settings Edit**
 

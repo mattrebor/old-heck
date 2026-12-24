@@ -23,10 +23,12 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 - **Auto-Scroll**: Page automatically scrolls to top when transitioning between game phases
 
 ### Game Setup
-- **Flexible Configuration**: Set number of decks and add unlimited players
-- **First Player Selection**: Choose which player starts bidding in round 1 (rotates each round)
+- **Tap to Seat**: People from your past games show as buttons, most frequent first. Go around the table and tap each person in seat order
+- **New Names**: Type a name and press return to add one after another, or paste a whole list
+- **Latecomers and Seat Changes**: Tap + between two seats to add someone there, tap two players to swap them, or drag a player to another seat
+- **First Player Selection**: Tap a player to have them start round 1 (rotates each round). They still start if seats change
 - **Player Avatars**: Each player gets a unique colored avatar with initials for easy identification
-- **Editable Setup**: Modify players, decks, and first bidder before any bids are entered
+- **Editable Setup**: Change players, seats, decks and first bidder in the same way before any bids are entered
 - **Responsive Design**: Optimized for both desktop and mobile devices
 
 ### Game Flow with Score Review
@@ -424,6 +426,12 @@ src/
 │   ├── tv/              # TV view scenes and their building blocks
 │   ├── view/            # View-only page sub-components
 │   │   └── ViewOnlyPlayerCard.tsx   # Read-only player card for spectators
+│   ├── setup/           # Game setup sub-components
+│   │   ├── SeatingEditor.tsx # Who plays, where they sit and who starts
+│   │   ├── PlayerPicker.tsx  # Past players as buttons, and typed names
+│   │   ├── SeatRow.tsx       # One seat in the list
+│   │   └── SeatActions.tsx   # Starts first / Rename / Remove bar
+│   ├── EditSetupDialog.tsx # Edit setup before the first bid
 │   ├── Header.tsx       # Navigation with auth controls
 │   ├── BidCollector.tsx # Bidding phase orchestrator (52% smaller via composition)
 │   ├── RoundEditor.tsx  # Results phase orchestrator (66% smaller via composition)
@@ -440,6 +448,8 @@ src/
 │   └── AuthContext.tsx  # Authentication state
 ├── utils/               # Utility functions
 │   ├── rounds.ts        # Round calculations
+│   ├── seating.ts       # Add, remove, move and swap players
+│   ├── frequentPlayers.ts # Orders past players by games played
 │   ├── suits.ts         # Player suit assignment
 │   ├── debounce.ts      # Debounce utility for auto-save
 │   └── transport.ts     # Picks a Firestore connection that keeps Safari live

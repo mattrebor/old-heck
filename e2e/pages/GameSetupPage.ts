@@ -12,8 +12,9 @@ export class GameSetupPage {
   readonly decksInput: Locator;
   readonly decksDecreaseButton: Locator;
   readonly decksIncreaseButton: Locator;
-  readonly addPlayerButton: Locator;
-  readonly firstPlayerSelect: Locator;
+  readonly nameInput: Locator;
+  readonly picker: Locator;
+  readonly starter: Locator;
   readonly startButton: Locator;
 
   constructor(page: Page) {
@@ -24,8 +25,9 @@ export class GameSetupPage {
     this.decksInput = page.getByTestId('setup-decks-input');
     this.decksDecreaseButton = page.getByTestId('setup-decks-decrease-button');
     this.decksIncreaseButton = page.getByTestId('setup-decks-increase-button');
-    this.addPlayerButton = page.getByTestId('setup-players-add-button');
-    this.firstPlayerSelect = page.getByTestId('setup-firstplayer-select');
+    this.nameInput = page.getByTestId('setup-picker-input');
+    this.picker = page.getByTestId('setup-picker');
+    this.starter = page.getByTestId('setup-starter');
     this.startButton = page.getByTestId('setup-start-button');
   }
 
@@ -36,32 +38,15 @@ export class GameSetupPage {
     await this.page.goto('/');
   }
 
-  /**
-   * Get player input by index
-   */
-  getPlayerInput(index: number): Locator {
-    return this.page.getByTestId(`setup-players-input-${index}`);
+  /** Name of the player in a seat; tap it to select them */
+  getSeat(seat: number): Locator {
+    return this.page.getByTestId(`setup-seat-name-${seat}`);
   }
 
-  /**
-   * Get player remove button by index
-   */
-  getPlayerRemoveButton(index: number): Locator {
-    return this.page.getByTestId(`setup-players-remove-${index}`);
-  }
-
-  /**
-   * Get player move up button by index
-   */
-  getPlayerMoveUpButton(index: number): Locator {
-    return this.page.getByTestId(`setup-players-moveup-${index}`);
-  }
-
-  /**
-   * Get player move down button by index
-   */
-  getPlayerMoveDownButton(index: number): Locator {
-    return this.page.getByTestId(`setup-players-movedown-${index}`);
+  /** Names in seat order */
+  async getPlayers(): Promise<string[]> {
+    const names = await this.page.getByTestId(/^setup-seat-name-\d+$/).locator('.truncate').allTextContents();
+    return names;
   }
 
   /**
@@ -72,37 +57,29 @@ export class GameSetupPage {
   }
 
   /**
-   * Set player name by index
+   * Add a new player at the end by typing their name
    */
-  async setPlayerName(index: number, name: string) {
-    await this.getPlayerInput(index).fill(name);
-  }
-
-  /**
-   * Add a new player with the given name
-   */
-  async addPlayer(name?: string) {
-    await this.addPlayerButton.click();
-
-    if (name) {
-      // Get the index of the newly added player
-      const inputs = await this.page.getByTestId(/setup-players-input-\d+/).count();
-      await this.setPlayerName(inputs - 1, name);
-    }
+  async addPlayer(name: string) {
+    await this.nameInput.fill(name);
+    await this.nameInput.press('Enter');
   }
 
   /**
    * Remove a player by index
    */
   async removePlayer(index: number) {
-    await this.getPlayerRemoveButton(index).click();
+    await this.getSeat(index).click();
+    await this.page.getByTestId('setup-action-remove').click();
   }
 
   /**
    * Select the first player by index
    */
   async selectFirstPlayer(index: number) {
-    await this.firstPlayerSelect.selectOption(index.toString());
+    // The first seat starts unless someone else is picked
+    if (index === 0) return;
+    await this.getSeat(index).click();
+    await this.page.getByTestId('setup-action-starter').click();
   }
 
   /**
@@ -126,15 +103,8 @@ export class GameSetupPage {
       await this.setDecks(options.decks);
     }
 
-    // Set players
-    for (let i = 0; i < options.players.length; i++) {
-      if (i < 2) {
-        // First 2 players are pre-filled, just update names
-        await this.setPlayerName(i, options.players[i]);
-      } else {
-        // Add additional players
-        await this.addPlayer(options.players[i]);
-      }
+    for (const name of options.players) {
+      await this.addPlayer(name);
     }
 
     // Select first player if provided
