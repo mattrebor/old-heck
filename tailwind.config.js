@@ -62,6 +62,8 @@ export default {
           blind: "#d3b8ff",
           "on-blind": "#4b1d8f",
           low: "#9ecbff",
+          over: "#ff9447",
+          under: "#6fe9ff",
         },
         // Accent colors - MORE VIBRANT
         accent: {
@@ -85,6 +87,13 @@ export default {
             boxShadow: "0 0 5vh rgb(255 200 60 / 0.8)",
           },
         },
+        "tv-swing": {
+          "0%": { transform: "scale(0.6)" },
+          "25%, 60%": {
+            transform: "scale(1.18)",
+            textShadow: "0 0 3vh currentColor",
+          },
+        },
         "tv-fade": { from: { opacity: "0" } },
         "tv-confetti": {
           from: { transform: "translateY(-10vh) rotate(0deg)" },
@@ -98,6 +107,7 @@ export default {
         "tv-flip": "tv-flip 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards",
         "tv-rise": "tv-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards",
         "tv-crown": "tv-crown 0.8s ease-in-out 4",
+        "tv-swing": "tv-swing 1.1s ease-out",
         "tv-fade": "tv-fade 0.4s ease-out",
         "tv-confetti": "tv-confetti 4s linear 3 backwards",
       },

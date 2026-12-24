@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import type { Round } from "../../types";
 import { useBiddingViewModel } from "../../hooks/useBiddingViewModel";
-import { describeBidTotal, getForbiddenBid } from "../../utils/bidding";
+import { getForbiddenBid } from "../../utils/bidding";
 import { TV_MAX_PLAYERS_WITH_SIDEBAR } from "../../utils/tvLayout";
 import TvBidChip from "./TvBidChip";
+import TvBidStatus from "./TvBidStatus";
 import TvHero from "./TvHero";
 import TvLayout from "./TvLayout";
 
@@ -79,9 +80,11 @@ export default function TvBiddingScene({
     <TvLayout
       title={`Round ${round.roundNumber} of ${maxRounds}`}
       status={
-        <span data-testid="tv-bid-status" className="text-tv-gold">
-          {describeBidTotal(totalBids, tricksAvailable)}
-        </span>
+        <TvBidStatus
+          key={round.roundNumber}
+          totalBids={totalBids}
+          tricksAvailable={tricksAvailable}
+        />
       }
     >
       <div className="flex-1 min-w-0 flex flex-col gap-[2.2vh]">

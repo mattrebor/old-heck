@@ -109,8 +109,14 @@ test.describe('TV view', () => {
     await expect(page.getByTestId('tv-bid-status')).toHaveText('Bids match tricks');
 
     await seedTvGame(gameId, buildTvGame('last-bid', players));
-    await expect(page.getByTestId('tv-bid-status')).toHaveText('Underbid by 10');
+    await expect(page.getByTestId('tv-bid-status')).toContainText('Underbid by 10');
     await expect(page.getByText("Can't bid 10")).toBeVisible();
+
+    const over = buildTvGame('forbidden-total', players);
+    over.inProgressRound!.scores[1].bid = 14;
+    await seedTvGame(gameId, over);
+    await expect(page.getByTestId('tv-bid-status')).toContainText('Overbid by 4');
+    await expect(page.getByTestId('tv-bid-status')).toHaveAttribute('data-swung', 'true');
 
     await seedTvGame(gameId, buildTvGame('playing', players));
     await expect(page.getByTestId('tv-starting-player')).toHaveText('Starting: Charlie');

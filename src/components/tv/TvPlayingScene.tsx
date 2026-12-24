@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import type { Round } from "../../types";
 import { useRotatingIndex } from "../../hooks/useRotatingIndex";
-import { calculateBiddingValidation, describeBidTotal } from "../../utils/bidding";
+import { calculateBiddingValidation } from "../../utils/bidding";
 import {
   TV_PLAYERS_PER_PAGE,
   getTileColumns,
   paginate,
 } from "../../utils/tvLayout";
+import TvBidStatus from "./TvBidStatus";
 import TvLayout from "./TvLayout";
 import TvPageMarker from "./TvPageMarker";
 import TvPlayerTile from "./TvPlayerTile";
@@ -44,9 +45,11 @@ export default function TvPlayingScene({
         </>
       }
       status={
-        <span className="text-tv-gold">
-          {describeBidTotal(totalBids, round.roundNumber)}
-        </span>
+        <TvBidStatus
+          key={round.roundNumber}
+          totalBids={totalBids}
+          tricksAvailable={round.roundNumber}
+        />
       }
     >
       <div className="flex-1 min-w-0 flex flex-col gap-[1.6vh]">
