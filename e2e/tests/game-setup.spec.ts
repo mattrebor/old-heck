@@ -19,14 +19,12 @@ test.describe('Game Setup Flow', () => {
     await expect(setupPage.signInButton).toBeVisible();
   });
 
-  test('should validate player names are required', async ({ page }) => {
+  test('should need two players', async ({ page }) => {
     await signInWithTestUser(page);
-
-    // Try to clear a player name
-    await setupPage.getPlayerInput(0).fill('');
-
-    // Start button should be disabled with empty player name
+    await setupPage.addPlayer('Alice');
     await expect(setupPage.startButton).toBeDisabled();
+    await setupPage.addPlayer('Bob');
+    await expect(setupPage.startButton).toBeEnabled();
   });
 
   test('should allow changing number of decks', async ({ page }) => {
@@ -45,109 +43,84 @@ test.describe('Game Setup Flow', () => {
     await expect(setupPage.decksInput).toHaveValue('1');
   });
 
-  test('should allow adding and removing players', async ({ page }) => {
+  test('should add names one after another and refuse duplicates', async ({ page }) => {
     await signInWithTestUser(page);
-
-    // Initially has 2 players
-    await expect(setupPage.getPlayerInput(0)).toBeVisible();
-    await expect(setupPage.getPlayerInput(1)).toBeVisible();
-
-    // Add a third player
-    await setupPage.addPlayer('Charlie');
-    await expect(setupPage.getPlayerInput(2)).toBeVisible();
-    await expect(setupPage.getPlayerInput(2)).toHaveValue(/Player 3|Charlie/);
-
-    // Remove the third player
-    await setupPage.removePlayer(2);
-    await expect(setupPage.getPlayerInput(2)).not.toBeVisible();
-
-    // Cannot remove when only 2 players remain
-    await expect(setupPage.getPlayerRemoveButton(0)).not.toBeVisible();
-    await expect(setupPage.getPlayerRemoveButton(1)).not.toBeVisible();
+    await setupPage.nameInput.click();
+    for (const name of ['Alice', 'Bob', 'alice', 'Charlie']) {
+      await page.keyboard.type(name);
+      await page.keyboard.press('Enter');
+      if (name === 'alice') await expect(page.getByText('Already seated: alice')).toBeVisible();
+    }
+    expect(await setupPage.getPlayers()).toEqual(['Alice', 'Bob', 'Charlie']);
   });
 
-  test('should allow reordering players', async ({ page }) => {
+  test('should rename, remove and swap players', async ({ page }) => {
     await signInWithTestUser(page);
+    await setupPage.addPlayer('Alice, Bob, Charlie, Dan');
+    await setupPage.selectFirstPlayer(2);
+    await expect(setupPage.getSeat(2)).toContainText('Starts');
 
-    await setupPage.setPlayerName(0, 'Alice');
-    await setupPage.setPlayerName(1, 'Bob');
+    // The same person still starts after seats change
+    await setupPage.getSeat(0).click();
+    await setupPage.getSeat(2).click();
+    expect(await setupPage.getPlayers()).toEqual(['Charlie', 'Bob', 'Alice', 'Dan']);
+    await expect(setupPage.getSeat(0)).toContainText('Starts');
 
-    // Move Bob up
-    await setupPage.getPlayerMoveUpButton(1).click();
+    await setupPage.removePlayer(1);
+    expect(await setupPage.getPlayers()).toEqual(['Charlie', 'Alice', 'Dan']);
 
-    // Bob should now be first
-    await expect(setupPage.getPlayerInput(0)).toHaveValue('Bob');
-    await expect(setupPage.getPlayerInput(1)).toHaveValue('Alice');
-
-    // Move Bob down to restore original order
-    await setupPage.getPlayerMoveDownButton(0).click();
-
-    // Should be back to original order
-    await expect(setupPage.getPlayerInput(0)).toHaveValue('Alice');
-    await expect(setupPage.getPlayerInput(1)).toHaveValue('Bob');
+    await setupPage.getSeat(1).click();
+    await page.getByTestId('setup-action-rename').click();
+    await page.getByTestId('setup-rename-input').fill('Alicia');
+    await page.keyboard.press('Enter');
+    expect(await setupPage.getPlayers()).toEqual(['Charlie', 'Alicia', 'Dan']);
   });
 
-  test('should update first player selection when reordering', async ({ page }) => {
+  test('should add someone in between and drag to another seat', async ({ page }) => {
     await signInWithTestUser(page);
+    await setupPage.addPlayer('Alice, Bob, Charlie, Dan');
+    await page.getByTestId('setup-seat-insert-1').click();
+    await page.getByTestId('setup-insert-input').fill('Straggler');
+    await page.keyboard.press('Enter');
+    expect(await setupPage.getPlayers()).toEqual(['Alice', 'Bob', 'Straggler', 'Charlie', 'Dan']);
 
-    await setupPage.setPlayerName(0, 'Alice');
-    await setupPage.setPlayerName(1, 'Bob');
-
-    // Select Bob as first player
-    await setupPage.selectFirstPlayer(1);
-
-    // Move Bob up (now index 0)
-    await setupPage.getPlayerMoveUpButton(1).click();
-
-    // First player dropdown should still show Bob selected
-    const selectedValue = await setupPage.firstPlayerSelect.inputValue();
-    expect(selectedValue).toBe('0'); // Bob is now at index 0
+    const handle = page.getByTestId('setup-seat-handle-0');
+    await handle.scrollIntoViewIfNeeded();
+    const box = (await handle.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + box.height * 2, { steps: 5 });
+    await page.mouse.up();
+    expect(await setupPage.getPlayers()).toEqual(['Bob', 'Straggler', 'Alice', 'Charlie', 'Dan']);
+    await expect(setupPage.getSeat(2)).toContainText('Starts');
   });
 
-  test('should show validation errors for empty player names', async ({ page }) => {
+  test('should seat past players by tapping, and edit seats before bidding', async ({ page }) => {
     await signInWithTestUser(page);
+    await setupPage.setupGame({ decks: 2, players: ['Regular Ann', 'Regular Bob', 'Regular Cy'] });
+    await setupPage.waitForGamePage();
 
-    await setupPage.setPlayerName(0, 'Alice');
-    await setupPage.setPlayerName(1, ''); // Empty name
+    await setupPage.goto();
+    const chip = (name: string) => setupPage.picker.getByRole('button', { name });
+    // Typing part of a name finds the person, and doesn't add what was typed
+    await setupPage.nameInput.fill('regular c');
+    await chip('Regular Cy').click();
+    await setupPage.nameInput.fill('regular a');
+    await chip('Regular Ann').click();
+    expect(await setupPage.getPlayers()).toEqual(['Regular Cy', 'Regular Ann']);
+    await setupPage.startGame();
+    await setupPage.waitForGamePage();
 
-    // Start button should be disabled
-    await expect(setupPage.startButton).toBeDisabled();
-
-    // Input should have error styling (red border)
-    const input = setupPage.getPlayerInput(1);
-    await expect(input).toHaveClass(/border-red/);
+    // A straggler arrives after the game was started
+    await page.getByTestId('game-edit-setup-button').click();
+    await page.getByTestId('setup-seat-insert-0').click();
+    await page.getByTestId('setup-insert-input').fill('regular b');
+    await page.getByTestId('setup-insert').getByRole('button', { name: 'Regular Bob' }).click();
+    expect(await setupPage.getPlayers()).toEqual(['Regular Cy', 'Regular Bob', 'Regular Ann']);
+    await page.getByTestId('edit-setup-save-button').click();
+    await expect(page.getByTestId('edit-setup-save-button')).toHaveCount(0);
+    await expect(page.getByText('Regular Bob').first()).toBeVisible();
   });
-
-  test('should allow setting up a game with custom configuration', async ({ page }) => {
-    await signInWithTestUser(page);
-
-    // Set 2 decks
-    await setupPage.setDecks(2);
-
-    // Set up 3 players
-    await setupPage.setPlayerName(0, 'Alice');
-    await setupPage.setPlayerName(1, 'Bob');
-    await setupPage.addPlayer('Charlie');
-
-    // Select Bob as first player
-    await setupPage.selectFirstPlayer(1);
-
-    // Verify configuration
-    await expect(setupPage.decksInput).toHaveValue('2');
-    await expect(setupPage.getPlayerInput(0)).toHaveValue('Alice');
-    await expect(setupPage.getPlayerInput(1)).toHaveValue('Bob');
-    await expect(setupPage.getPlayerInput(2)).toHaveValue('Charlie');
-    await expect(setupPage.firstPlayerSelect).toHaveValue('1');
-  });
-
-  // TODO: Add authenticated tests once we have email/password auth for testing
-  // test('should create a new game when signed in', async () => {
-  //   await signInWithTestUser(setupPage.page);
-  //   await setupPage.setupGame({
-  //     players: ['Alice', 'Bob'],
-  //   });
-  //   await setupPage.waitForGamePage();
-  //   const gameId = await setupPage.getGameId();
-  //   expect(gameId).toBeTruthy();
-  // });
 });

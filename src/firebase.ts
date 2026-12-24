@@ -4,7 +4,13 @@ import {
   connectFirestoreEmulator,
   updateDoc,
   doc,
+  collection,
   getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  where,
   setDoc,
   deleteDoc,
   deleteField,
@@ -126,6 +132,23 @@ export async function updateGameRound(
   }
 
   await updateDoc(gameRef, processedUpdates);
+}
+
+const PAST_GAMES_LIMIT = 50;
+
+/**
+ * Load the player names of the user's latest games, newest game first
+ */
+export async function loadPastPlayers(uid: string): Promise<string[][]> {
+  const snapshot = await getDocs(
+    query(
+      collection(db, "games"),
+      where("createdBy.uid", "==", uid),
+      orderBy("updatedAt", "desc"),
+      limit(PAST_GAMES_LIMIT)
+    )
+  );
+  return snapshot.docs.map((game) => (game.data() as Game).setup?.players ?? []);
 }
 
 /**

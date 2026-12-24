@@ -20,11 +20,11 @@ import { commitPhaseTransition } from "../utils/gameTransitions";
 import { navigateToNewGameWithSetup } from "../utils/navigation";
 import Header from "../components/Header";
 import GameErrorState from "../components/GameErrorState";
+import EditSetupDialog from "../components/EditSetupDialog";
 import BidCollector from "../components/BidCollector";
 import RoundEditor from "../components/RoundEditor";
 import Totals from "../components/Totals";
 import ShareModal from "../components/ShareModal";
-import PlayerAvatar from "../components/PlayerAvatar";
 
 type RoundPhase = "bidding" | "results" | "score-review" | "completed";
 
@@ -80,9 +80,6 @@ export default function GamePlayPage({
   const [playersExpanded, setPlayersExpanded] = useState(false);
   const [showEndGameDialog, setShowEndGameDialog] = useState(false);
   const [showEditSetup, setShowEditSetup] = useState(false);
-  const [editPlayers, setEditPlayers] = useState<string[]>([]);
-  const [editDecks, setEditDecks] = useState<number | "">(1);
-  const [editFirstPlayerIndex, setEditFirstPlayerIndex] = useState<number>(0);
 
   // Debounced auto-save for blind bids, which change with every keystroke
   const debouncedSaveRef = useRef(debounce(saveRound, AUTO_SAVE_DEBOUNCE_MS));
@@ -522,99 +519,21 @@ export default function GamePlayPage({
     currentPhase === "bidding" &&
     currentRound?.scores.every((s) => s.bid === -1);
 
-  function openEditSetup() {
-    if (!setup) return;
-    setEditPlayers([...setup.players]);
-    setEditDecks(setup.decks);
-    setEditFirstPlayerIndex(setup.firstPlayerIndex || 0);
-    setShowEditSetup(true);
-  }
+  async function saveSetupChanges(newSetup: GameSetup) {
+    if (!gameId) return;
+    const newRound = createRound(newSetup, 1);
 
-  function updateEditPlayer(index: number, name: string) {
-    const copy = [...editPlayers];
-    copy[index] = name;
-    setEditPlayers(copy);
-  }
+    await updateGameRound(gameId, {
+      setup: newSetup,
+      inProgressRound: newRound,
+      currentPhase: "bidding",
+      biddingPhase: "blind-declaration-and-entry",
+    });
 
-  function moveEditPlayerUp(index: number) {
-    if (index === 0) return; // Already at the top
-    const copy = [...editPlayers];
-    [copy[index - 1], copy[index]] = [copy[index], copy[index - 1]];
-    setEditPlayers(copy);
-
-    // Adjust editFirstPlayerIndex if needed
-    if (editFirstPlayerIndex === index) {
-      setEditFirstPlayerIndex(index - 1);
-    } else if (editFirstPlayerIndex === index - 1) {
-      setEditFirstPlayerIndex(index);
-    }
-  }
-
-  function moveEditPlayerDown(index: number) {
-    if (index === editPlayers.length - 1) return; // Already at the bottom
-    const copy = [...editPlayers];
-    [copy[index], copy[index + 1]] = [copy[index + 1], copy[index]];
-    setEditPlayers(copy);
-
-    // Adjust editFirstPlayerIndex if needed
-    if (editFirstPlayerIndex === index) {
-      setEditFirstPlayerIndex(index + 1);
-    } else if (editFirstPlayerIndex === index + 1) {
-      setEditFirstPlayerIndex(index);
-    }
-  }
-
-  async function saveSetupChanges() {
-    if (!gameId || !setup) return;
-
-    // Validate player names
-    const trimmedPlayers = editPlayers.map((p) => p.trim());
-    if (trimmedPlayers.some((p) => p === "")) {
-      alert("All player names must be filled in.");
-      return;
-    }
-
-    const deckCount = typeof editDecks === "number" ? editDecks : 1;
-    if (deckCount < 1) {
-      alert("Number of decks must be at least 1.");
-      return;
-    }
-
-    try {
-      setIsSaving(true);
-
-      // Import calculateMaxRounds
-      const { calculateMaxRounds } = await import("../utils/rounds");
-      const maxRounds = calculateMaxRounds(deckCount, trimmedPlayers.length);
-
-      const newSetup: GameSetup = {
-        decks: deckCount,
-        players: trimmedPlayers,
-        maxRounds,
-        firstPlayerIndex: editFirstPlayerIndex,
-      };
-
-      // Create new first round with updated players
-      const newRound = createRound(newSetup, 1);
-
-      await updateGameRound(gameId, {
-        setup: newSetup,
-        inProgressRound: newRound,
-        currentPhase: "bidding",
-        biddingPhase: "blind-declaration-and-entry",
-      });
-
-      // Update local state
-      setSetup(newSetup);
-      setCurrentRound(newRound);
-      setBiddingPhase("blind-declaration-and-entry");
-      setShowEditSetup(false);
-    } catch (error) {
-      console.error("Error updating setup:", error);
-      alert("Failed to update game setup. Please try again.");
-    } finally {
-      setIsSaving(false);
-    }
+    setSetup(newSetup);
+    setCurrentRound(newRound);
+    setBiddingPhase("blind-declaration-and-entry");
+    setShowEditSetup(false);
   }
 
   const nextRoundNumber = completedRounds.length + 1;
@@ -648,7 +567,7 @@ export default function GamePlayPage({
           <div className="flex gap-3">
             {canEditSetup && (
               <button
-                onClick={openEditSetup}
+                onClick={() => setShowEditSetup(true)}
                 data-testid="game-edit-setup-button"
                 className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors"
               >
@@ -793,144 +712,13 @@ export default function GamePlayPage({
       )}
 
       {/* Edit Setup Dialog */}
-      {showEditSetup && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
-          <div className="bg-white rounded-2xl p-6 max-w-xl w-full shadow-2xl my-8">
-            <h3 className="text-2xl font-bold text-gray-800 mb-4">
-              Edit Game Setup
-            </h3>
-            <p className="text-gray-600 mb-6 text-sm">
-              You can edit the game setup since no bids have been entered yet.
-            </p>
-
-            <div className="mb-6">
-              <label className="block mb-4">
-                <span className="text-base font-bold text-gray-800 mb-2 block">
-                  Number of decks
-                </span>
-                <input
-                  type="number"
-                  min={1}
-                  value={editDecks}
-                  onChange={(e) =>
-                    setEditDecks(
-                      e.target.value === "" ? "" : Number(e.target.value)
-                    )
-                  }
-                  className="border-3 border-felt-400 rounded-xl px-4 py-3 w-full text-lg font-semibold focus:border-gold-500 focus:outline-none focus:ring-4 focus:ring-gold-500/30 transition-all bg-white"
-                />
-              </label>
-
-              <div>
-                <p className="text-base font-bold text-gray-800 mb-3">
-                  Players
-                </p>
-                {editPlayers.map((p, i) => {
-                  const isEmpty = p.trim() === "";
-                  return (
-                    <div key={i} className="flex items-center gap-3 mb-3">
-                      {editPlayers.length > 2 && (
-                        <button
-                          onClick={() =>
-                            setEditPlayers(
-                              editPlayers.filter((_, idx) => idx !== i)
-                            )
-                          }
-                          className="text-red-600 hover:text-red-700 font-bold text-xl px-2"
-                          title="Remove player"
-                        >
-                          ×
-                        </button>
-                      )}
-                      <PlayerAvatar name={p || "?"} size="md" />
-                      <input
-                        value={p}
-                        onChange={(e) => updateEditPlayer(i, e.target.value)}
-                        className={`border-3 ${
-                          isEmpty
-                            ? "border-red-400 focus:border-red-500 focus:ring-red-500/30"
-                            : "border-felt-400 focus:border-gold-500 focus:ring-gold-500/30"
-                        } rounded-xl px-4 py-3 w-full text-base font-semibold focus:outline-none focus:ring-4 transition-all bg-white`}
-                        placeholder="Enter player name"
-                      />
-                      <div className="flex flex-col gap-1">
-                        <button
-                          onClick={() => moveEditPlayerUp(i)}
-                          disabled={i === 0}
-                          className="text-felt-600 hover:text-felt-700 disabled:text-gray-300 disabled:cursor-not-allowed font-bold text-base px-2 transition-colors"
-                          title="Move up"
-                        >
-                          ▲
-                        </button>
-                        <button
-                          onClick={() => moveEditPlayerDown(i)}
-                          disabled={i === editPlayers.length - 1}
-                          className="text-felt-600 hover:text-felt-700 disabled:text-gray-300 disabled:cursor-not-allowed font-bold text-base px-2 transition-colors"
-                          title="Move down"
-                        >
-                          ▼
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-                <button
-                  onClick={() =>
-                    setEditPlayers([
-                      ...editPlayers,
-                      `Player ${editPlayers.length + 1}`,
-                    ])
-                  }
-                  className="text-bid-600 text-sm font-bold hover:text-bid-700 mt-2 px-3 py-2 hover:bg-white/50 rounded-lg transition-all"
-                >
-                  + Add player
-                </button>
-              </div>
-
-              <div className="mt-4">
-                <label className="block">
-                  <span className="text-base font-bold text-gray-800 mb-2 block">
-                    Who starts first?
-                  </span>
-                  <select
-                    value={editFirstPlayerIndex}
-                    onChange={(e) => setEditFirstPlayerIndex(Number(e.target.value))}
-                    className="border-3 border-felt-400 rounded-xl px-4 py-3 w-full text-base font-semibold focus:border-gold-500 focus:outline-none focus:ring-4 focus:ring-gold-500/30 transition-all bg-white"
-                  >
-                    {editPlayers.map((player, index) => (
-                      <option key={index} value={index}>
-                        {player || `Player ${index + 1}`}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowEditSetup(false)}
-                data-testid="edit-setup-cancel-button"
-                className="flex-1 px-6 py-3 bg-gray-200 text-gray-800 rounded-xl font-bold hover:bg-gray-300 transition-all"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={saveSetupChanges}
-                disabled={
-                  isSaving ||
-                  editPlayers.some((p) => p.trim() === "") ||
-                  typeof editDecks !== "number" ||
-                  editDecks < 1
-                }
-                data-testid="edit-setup-save-button"
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl font-bold hover:from-blue-600 hover:to-blue-700 disabled:from-gray-400 disabled:to-gray-400 disabled:cursor-not-allowed transition-all"
-              >
-                {isSaving ? "Saving..." : "Save Changes"}
-              </button>
-            </div>
-          </div>
-        </div>
+      {showEditSetup && setup && (
+        <EditSetupDialog
+          setup={setup}
+          userId={user?.uid}
+          onSave={saveSetupChanges}
+          onCancel={() => setShowEditSetup(false)}
+        />
       )}
 
       {/* End Game Early Confirmation Dialog */}
