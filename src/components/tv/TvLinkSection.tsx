@@ -19,8 +19,8 @@ export default function TvLinkSection({ gameId }: { gameId: string }) {
         <h3 className="text-lg font-bold text-felt-600">TV View</h3>
       </div>
       <p className="text-sm text-gray-700">
-        Big-screen scoreboard. Open it on the laptop connected to your TV, then
-        press F for full screen.
+        Big-screen scoreboard. Open it on the laptop connected to your TV and
+        press F for full screen, or on an iPad that everyone can see.
       </p>
       <div className="flex flex-wrap gap-2">
         <a

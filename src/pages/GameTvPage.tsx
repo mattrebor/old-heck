@@ -18,5 +18,18 @@ export default function GameTvPage() {
     return <TvStage setup={setup} {...game} />;
   }
 
-  return <TvShell>{renderContent()}</TvShell>;
+  const isInRound = game.currentRound !== null && game.gameStatus !== "completed";
+
+  return (
+    <>
+      {/* Only here, so the rest of the app doesn't open without browser bars,
+          where the Google sign-in popup may not work */}
+      <meta name="apple-mobile-web-app-capable" content="yes" />
+      <meta name="mobile-web-app-capable" content="yes" />
+      <meta name="apple-mobile-web-app-title" content="Old Heck" />
+      <TvShell canToggleScores={isInRound && game.completedRounds.length > 0}>
+        {renderContent()}
+      </TvShell>
+    </>
+  );
 }

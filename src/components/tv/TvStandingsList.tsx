@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useContext, useLayoutEffect, useRef } from "react";
 import type { Standing } from "../../utils/ranking";
 import { prefersReducedMotion } from "../../utils/motion";
 import {
@@ -7,6 +7,7 @@ import {
   getStandingsColumns,
 } from "../../utils/tvLayout";
 import TvStandingRow from "./TvStandingRow";
+import { TvShellContext } from "./tvShellContext";
 
 const SLIDE_MS = 900;
 const SLIDE_DELAY_MS = TV_LEADER_REVEAL_MS - SLIDE_MS;
@@ -35,8 +36,9 @@ export default function TvStandingsList({
   playerCount: number;
   names: string[];
 }) {
+  const { isCompact } = useContext(TvShellContext);
   const listRef = useRef<HTMLDivElement>(null);
-  const columns = getStandingsColumns(standings.length);
+  const columns = isCompact ? 1 : getStandingsColumns(standings.length);
   const previousOrder = [...standings]
     .sort((a, b) => b.previousTotal - a.previousTotal)
     .map((s) => s.playerIndex)
@@ -73,7 +75,7 @@ export default function TvStandingsList({
   return (
     <div
       ref={listRef}
-      className="flex-1 min-w-0 grid grid-flow-col auto-cols-fr gap-x-[1.6vw] gap-y-[1.2vh] animate-tv-fade motion-reduce:animate-none"
+      className="flex-1 min-w-0 grid grid-flow-col auto-cols-fr gap-x-[1.6vw] gap-y-[1.2vmin] animate-tv-fade motion-reduce:animate-none"
       style={{
         gridTemplateRows: `repeat(${Math.ceil(
           standings.length / columns

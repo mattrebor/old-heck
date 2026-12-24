@@ -46,7 +46,7 @@ export default function TvPlayerTile({
     <div
       data-testid={`tv-tile-${position}`}
       data-result={hasResult ? (player.met ? "made" : "missed") : "pending"}
-      className={`relative overflow-hidden rounded-[1.8vh] [container-type:size] ${colors} ${
+      className={`relative overflow-hidden rounded-[1.8vmin] [container-type:size] ${colors} ${
         hasResult ? "animate-tv-flip motion-reduce:animate-none" : ""
       }`}
       style={{ animationDelay: `${position * FLIP_STAGGER_MS}ms` }}
@@ -68,7 +68,7 @@ export default function TvPlayerTile({
         </span>
       </div>
       {isStarting && (
-        <div className="absolute inset-0 rounded-[inherit] border-[0.8vh] border-tv-gold" />
+        <div className="absolute inset-0 rounded-[inherit] border-[0.8vmin] border-tv-gold" />
       )}
       {hasResult && (
         <span

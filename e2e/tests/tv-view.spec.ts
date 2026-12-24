@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { buildTvGame, seedTvGame } from '../fixtures/tvGame';
+import { seedTvGame } from '../fixtures/seedGame';
+import { buildTvGame } from '../fixtures/tvGame';
 import type { TvState } from '../fixtures/tvGame';
 import { signInWithTestUser } from '../fixtures/auth';
 import { GamePlayPage } from '../pages/GamePlayPage';
@@ -17,6 +18,7 @@ const LONG_NAMES = NAMES.map((name) => `${name}Wolfeschlegelsteinhausenbergerdor
 const SCENE_TEXT: Record<TvState, RegExp> = {
   blind: /Blind bidding/,
   bidding: /Now bidding/,
+  overbid: /Overbid by 10/,
   'last-bid': /Can't bid 10/,
   'forbidden-total': /Not ready to play/,
   playing: /Overbid|Underbid|Bids match/,
@@ -95,6 +97,72 @@ test.describe('TV view', () => {
       }
     });
   }
+
+  test.describe('on an iPad', () => {
+    test.use({ hasTouch: true, isMobile: true });
+    const SIZES = {
+      landscape: { width: 1180, height: 746 }, // In Safari with its bars showing
+      narrow: { width: 1024, height: 768 }, // Full screen on an older 4:3 iPad
+      portrait: { width: 820, height: 1106 },
+    };
+
+    for (const playerCount of [2, 3, 6, 8, 13, 16, 30]) {
+      test(`should fit ${playerCount} players on an iPad in every scene`, async ({ page }) => {
+        test.setTimeout(60000);
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+
+        for (const state of Object.keys(SCENE_TEXT) as TvState[]) {
+          const gameId = `ipad-${playerCount}-${state}`;
+          await page.setViewportSize(SIZES.landscape);
+          await seedTvGame(gameId, buildTvGame(state, NAMES.slice(0, playerCount)));
+          await page.goto(`/game/${gameId}/tv`);
+          await expect(page.getByText(SCENE_TEXT[state]).first()).toBeVisible();
+          await page.evaluate(() => document.fonts.ready);
+
+          const scoresButton = page.getByTestId('tv-scores-button');
+          const hasScoresButton = (await scoresButton.count()) > 0;
+          for (const scores of hasScoresButton ? ['hidden', 'shown'] : ['none']) {
+            if (scores === 'shown') await scoresButton.dispatchEvent('click');
+            await expect(page.getByTestId('tv-mini-leaderboard')).toHaveCount(scores === 'shown' ? 1 : 0);
+            for (const [orientation, size] of Object.entries(SIZES)) {
+              await page.setViewportSize(size);
+              await page.waitForTimeout(100);
+              expect
+                .soft(await findLayoutProblems(page, false), `${state}, ${orientation}, scores ${scores}`)
+                .toEqual([]);
+              if (process.env.OUT) await page.screenshot({ path: `${process.env.OUT}/ip-${playerCount}-${state}-${orientation}-${scores}.png` });
+            }
+            await page.setViewportSize(SIZES.landscape);
+          }
+          if (hasScoresButton) await scoresButton.dispatchEvent('click');
+        }
+      });
+    }
+  });
+
+  test('should keep the title clear of the Safari exit button in full screen', async ({ browser }) => {
+    const context = await browser.newContext({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 1180, height: 746 },
+      reducedMotion: 'reduce',
+    });
+    const page = await context.newPage();
+    await seedTvGame('ipad-full', buildTvGame('bidding', NAMES.slice(0, 3)));
+    await page.goto('/game/ipad-full/tv');
+    await expect(page.getByTestId('tv-hero')).toBeVisible();
+    await page.touchscreen.tap(590, 400);
+    await page.getByTestId('tv-fullscreen-button').tap();
+    await expect(page.getByTestId('tv-fullscreen-button')).toHaveCount(0);
+    const title = await page.getByText('Round 15 of 17').evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getBoundingClientRect().left;
+    });
+    expect(title).toBeGreaterThan(90);
+    if (process.env.OUT) await page.screenshot({ path: `${process.env.OUT}/full.png` });
+    await context.close();
+  });
 
   test('should follow a game live', async ({ page }) => {
     const players = NAMES.slice(0, 4);

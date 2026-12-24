@@ -1,33 +1,78 @@
 import type { ReactNode } from "react";
 import { useFullscreen } from "../../hooks/useFullscreen";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { usePointerActivity } from "../../hooks/usePointerActivity";
-import { TvControlsContext } from "./tvControlsContext";
+import { useStoredFlag } from "../../hooks/useStoredFlag";
+import TvControlButton from "./TvControlButton";
+import { TvShellContext } from "./tvShellContext";
+
+const SHOW_SCORES_KEY = "tv-show-scores";
 
 /**
- * Wraps every TV scene with the fullscreen control. The button and the cursor
- * hide when the mouse is idle. State lives here, above the scenes, so a scene
- * change doesn't bring the button back.
+ * Wraps every TV scene with the on-screen controls, and works out whether to
+ * use the TV layout or the compact one for tablets. The controls and the cursor
+ * hide when nobody uses them. State lives here, above the scenes, so a scene
+ * change doesn't bring the controls back.
  */
-export default function TvShell({ children }: { children: ReactNode }) {
+export default function TvShell({
+  canToggleScores,
+  children,
+}: {
+  canToggleScores: boolean;
+  children: ReactNode;
+}) {
   const { isFullscreen, toggleFullscreen } = useFullscreen();
   const isPointerActive = usePointerActivity();
+  const isTouch = useMediaQuery("(pointer: coarse)");
+  const isPortrait = useMediaQuery("(orientation: portrait)");
+  const isHomeScreenApp = useMediaQuery("(display-mode: standalone)");
+  const [showScores, toggleScores] = useStoredFlag(SHOW_SCORES_KEY);
 
-  // Hidden rather than removed, so the top bar never shifts
+  const isCompact = isTouch || isPortrait;
+  const hasExitButton = isCompact && isFullscreen;
+  const canFullscreen =
+    document.fullscreenEnabled && !isHomeScreenApp && !hasExitButton;
+  const buttonProps = { isVisible: isPointerActive, isCompact };
+
   const controls = (
-    <button
-      onClick={toggleFullscreen}
-      data-testid="tv-fullscreen-button"
-      className={`flex-none self-center rounded-[1vh] bg-tv-tile px-[1.6vh] py-[0.8vh] text-[2.6vh] leading-tight text-tv-ink hover:bg-tv-ink hover:text-tv-deep focus-visible:outline focus-visible:outline-4 focus-visible:outline-tv-gold ${
-        isPointerActive ? "" : "invisible"
-      }`}
-    >
-      {isFullscreen ? "Exit full screen (F)" : "Full screen (F)"}
-    </button>
+    <div className="flex-none self-center flex gap-[10px]">
+      {isCompact && canToggleScores && (
+        <TvControlButton
+          {...buttonProps}
+          onClick={toggleScores}
+          testId="tv-scores-button"
+        >
+          {showScores ? "Hide scores" : "Show scores"}
+        </TvControlButton>
+      )}
+      {canFullscreen && (
+        <TvControlButton
+          {...buttonProps}
+          onClick={toggleFullscreen}
+          testId="tv-fullscreen-button"
+        >
+          {isFullscreen ? "Exit full screen" : "Full screen"}
+          {!isCompact && " (F)"}
+        </TvControlButton>
+      )}
+    </div>
   );
 
   return (
-    <TvControlsContext.Provider value={controls}>
-      <div className={isPointerActive ? "" : "cursor-none"}>{children}</div>
-    </TvControlsContext.Provider>
+    <TvShellContext.Provider
+      value={{
+        controls,
+        isCompact,
+        isPortrait,
+        hasExitButton,
+        showScores: showScores || !isCompact,
+      }}
+    >
+      <div
+        className={`${isCompact ? "tv-bright" : ""} ${
+          isPointerActive ? "" : "cursor-none"
+        }`}
+      >{children}</div>
+    </TvShellContext.Provider>
   );
 }

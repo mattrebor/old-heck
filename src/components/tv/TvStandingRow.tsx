@@ -1,8 +1,10 @@
+import { useContext } from "react";
 import type { Standing } from "../../utils/ranking";
 import { isNewLeader } from "../../utils/ranking";
 import { TV_LEADER_REVEAL_MS, formatDelta } from "../../utils/tvLayout";
 import AnimatedScore from "./AnimatedScore";
 import FitText from "./FitText";
+import { TvShellContext } from "./tvShellContext";
 
 export default function TvStandingRow({
   standing,
@@ -14,6 +16,7 @@ export default function TvStandingRow({
   highlight: "top" | "bottom" | null;
 }) {
   const { playerIndex, rank, movement, delta, previousTotal, total } = standing;
+  const { isCompact } = useContext(TvShellContext);
   const isNewTop = isNewLeader(standing);
   const isTop = highlight === "top";
   const rankColor = isTop
@@ -31,10 +34,10 @@ export default function TvStandingRow({
     <div
       data-player={playerIndex}
       data-testid={`tv-standing-${playerIndex}`}
-      className={`max-h-[17vh] rounded-[1.4vh] [container-type:size] ${
+      className={`max-h-[17vmin] rounded-[1.4vmin] [container-type:size] ${
         isTop ? "bg-tv-gold text-tv-on-gold" : "bg-tv-tile"
       } ${
-        highlight === "bottom" ? "ring-[0.5vh] ring-inset ring-tv-low" : ""
+        highlight === "bottom" ? "ring-[0.5vmin] ring-inset ring-tv-low" : ""
       } ${
         isNewTop
           ? "relative z-10 animate-tv-crown motion-reduce:animate-none"
@@ -44,7 +47,13 @@ export default function TvStandingRow({
         isNewTop ? { animationDelay: `${TV_LEADER_REVEAL_MS}ms` } : undefined
       }
     >
-      <div className="h-full flex items-center gap-[0.45em] px-[0.5em] text-[length:min(58cqh,7.6cqw)] leading-[1.18]">
+      <div
+        className={`h-full flex items-center gap-[0.45em] px-[0.5em] leading-[1.18] ${
+          isCompact
+            ? "text-[length:min(74cqh,7.6cqw)]"
+            : "text-[length:min(58cqh,7.6cqw)]"
+        }`}
+      >
         <span className={`flex-none w-[1.35em] ${rankColor}`}>
           {isNewTop ? (
             <span

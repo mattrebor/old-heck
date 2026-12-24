@@ -46,24 +46,25 @@ export default {
         gold: {
           500: "#f59e0b",
         },
-        // TV view - dark felt with high-contrast text for reading across a room
+        // TV view - dark felt with high-contrast text for reading across a room.
+        // The variables are in index.css, where tablets get a brighter set
         tv: {
-          felt: "#0c4030",
-          deep: "#072b20",
-          tile: "#15533f",
+          felt: "rgb(var(--tv-felt) / <alpha-value>)",
+          deep: "rgb(var(--tv-deep) / <alpha-value>)",
+          tile: "rgb(var(--tv-tile) / <alpha-value>)",
           ink: "#f6f8ef",
-          soft: "#b9d3c4",
+          soft: "rgb(var(--tv-soft) / <alpha-value>)",
           gold: "#ffcb47",
           "on-gold": "#221a00",
-          made: "#5be39a",
+          made: "rgb(var(--tv-made) / <alpha-value>)",
           "on-made": "#04251a",
-          miss: "#d93a45",
-          loss: "#ffa3a3",
-          blind: "#d3b8ff",
+          miss: "rgb(var(--tv-miss) / <alpha-value>)",
+          loss: "rgb(var(--tv-loss) / <alpha-value>)",
+          blind: "rgb(var(--tv-blind) / <alpha-value>)",
           "on-blind": "#4b1d8f",
-          low: "#9ecbff",
-          over: "#ff9447",
-          under: "#6fe9ff",
+          low: "rgb(var(--tv-low) / <alpha-value>)",
+          over: "rgb(var(--tv-over) / <alpha-value>)",
+          under: "rgb(var(--tv-under) / <alpha-value>)",
         },
         // Accent colors - MORE VIBRANT
         accent: {

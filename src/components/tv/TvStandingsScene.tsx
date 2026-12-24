@@ -1,10 +1,17 @@
+import { useContext } from "react";
 import type { Standing } from "../../utils/ranking";
 import { isNewLeader } from "../../utils/ranking";
 import { useRotatingIndex } from "../../hooks/useRotatingIndex";
-import { TV_LEADER_REVEAL_MS, TV_PLAYERS_PER_PAGE, paginate } from "../../utils/tvLayout";
+import {
+  TV_LEADER_REVEAL_MS,
+  TV_PLAYERS_PER_PAGE,
+  getCompactPageSizes,
+  paginate,
+} from "../../utils/tvLayout";
 import TvLayout from "./TvLayout";
 import TvPageMarker from "./TvPageMarker";
 import TvStandingsList from "./TvStandingsList";
+import { TvShellContext } from "./tvShellContext";
 
 export default function TvStandingsScene({
   standings,
@@ -15,7 +22,11 @@ export default function TvStandingsScene({
   roundNumber: number;
   names: string[];
 }) {
-  const pages = paginate(standings, TV_PLAYERS_PER_PAGE);
+  const { isCompact, isPortrait } = useContext(TvShellContext);
+  const pages = paginate(
+    standings,
+    isCompact ? getCompactPageSizes(isPortrait).standings : TV_PLAYERS_PER_PAGE
+  );
   const pageIndex = useRotatingIndex(pages.length);
   const hasNewLeader = standings.some(isNewLeader);
   const isLeadShared = standings.filter((s) => s.rank === 1).length > 1;

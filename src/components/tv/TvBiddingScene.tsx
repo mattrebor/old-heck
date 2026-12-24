@@ -1,12 +1,15 @@
+import { useContext } from "react";
 import type { ReactNode } from "react";
 import type { Round } from "../../types";
 import { useBiddingViewModel } from "../../hooks/useBiddingViewModel";
 import { getForbiddenBid } from "../../utils/bidding";
 import { TV_MAX_PLAYERS_WITH_SIDEBAR } from "../../utils/tvLayout";
+import FitText from "./FitText";
 import TvBidChip from "./TvBidChip";
 import TvBidStatus from "./TvBidStatus";
 import TvHero from "./TvHero";
 import TvLayout from "./TvLayout";
+import { TvShellContext } from "./tvShellContext";
 
 const RECENT_BID_COUNT = 8;
 
@@ -25,6 +28,7 @@ export default function TvBiddingScene({
   names: string[];
   sidebar: ReactNode;
 }) {
+  const { isCompact, showScores } = useContext(TvShellContext);
   const viewModel = useBiddingViewModel(round);
   if (!viewModel) return null;
 
@@ -56,6 +60,17 @@ export default function TvBiddingScene({
           .slice(-RECENT_BID_COUNT)
       : orderedIndices;
 
+  // Without the leaderboard there is room for a bigger count and status. The
+  // status goes in the hero, since beside the count it can run out of width.
+  const isRoomy = isCompact && !showScores;
+  const status = (
+    <TvBidStatus
+      key={round.roundNumber}
+      totalBids={totalBids}
+      tricksAvailable={tricksAvailable}
+    />
+  );
+
   function getHeroLabel() {
     if (currentBidder !== null) return "Now bidding";
     return isTotalForbidden ? "Not ready to play" : "Ready to play";
@@ -69,8 +84,24 @@ export default function TvBiddingScene({
       return <TvWarning text={`Can't bid ${forbiddenBid}`} />;
     }
     if (currentBidder === null) return null;
+    if (isCompact) {
+      const next = nextBidder === undefined ? null : names[nextBidder];
+      // Two lines beside the leaderboard, where there is little width
+      const lines = isRoomy
+        ? [next ? `Next: ${next}` : "Last to bid"]
+        : next
+        ? ["Next:", next]
+        : ["Last", "to bid"];
+      return (
+        <div className="flex-1 portrait:flex-auto min-w-0 text-right text-tv-soft">
+          {lines.map((line) => (
+            <FitText key={line} text={line} className="text-[6vmin]" />
+          ))}
+        </div>
+      );
+    }
     return (
-      <span className="text-[6vh] text-tv-soft truncate">
+      <span className="text-[6vmin] text-tv-soft truncate">
         {nextBidder === undefined ? "Last to bid" : `Next: ${names[nextBidder]}`}
       </span>
     );
@@ -79,35 +110,35 @@ export default function TvBiddingScene({
   return (
     <TvLayout
       title={`Round ${round.roundNumber} of ${maxRounds}`}
-      status={
-        <TvBidStatus
-          key={round.roundNumber}
-          totalBids={totalBids}
-          tricksAvailable={tricksAvailable}
-        />
-      }
+      status={!isRoomy && status}
     >
-      <div className="flex-1 min-w-0 flex flex-col gap-[2.2vh]">
+      <div className="flex-1 min-w-0 flex flex-col gap-[2.2vmin]">
         <TvHero
           label={getHeroLabel()}
           text={currentBidder === null ? "Bids are in" : names[currentBidder]}
+          aside={isRoomy && status}
         />
-        <div className="flex items-center justify-between gap-[3vw] leading-[1.05] whitespace-nowrap">
-          <span data-testid="tv-bid-count" className="flex-none text-[15vh]">
+        <div className="flex portrait:flex-wrap items-center justify-between gap-[3vw] leading-[1.05] whitespace-nowrap">
+          <span
+            data-testid="tv-bid-count"
+            className={`flex-none ${isRoomy ? "text-[20vmin]" : "text-[15vmin]"}`}
+          >
             <span
               key={totalBids}
               className="inline-block animate-tv-pop motion-reduce:animate-none"
             >
               {totalBids}
             </span>{" "}
-            of {tricksAvailable}{" "}
-            <span className="text-[6vh] text-tv-soft">bid</span>
+            of {tricksAvailable}
+            {!isCompact && (
+              <span className="text-[6vmin] text-tv-soft"> bid</span>
+            )}
           </span>
           {renderNote()}
         </div>
-        {chipIndices.length > 0 && (
+        {!isCompact && chipIndices.length > 0 && (
           <div
-            className="grid gap-x-[1vw] gap-y-[1vh]"
+            className="grid gap-x-[1vw] gap-y-[1vmin]"
             style={{
               gridTemplateColumns: `repeat(${getChipColumns(
                 playerCount
@@ -133,7 +164,7 @@ export default function TvBiddingScene({
 function TvWarning({ text }: { text: string }) {
   return (
     // Wraps so it never runs under the leaderboard
-    <span className="rounded-[1.6vh] bg-tv-miss px-[2vw] py-[1vh] text-[6vh] text-center text-balance whitespace-normal text-white animate-tv-pop motion-reduce:animate-none">
+    <span className="rounded-[1.6vmin] bg-tv-miss px-[2vw] py-[1vmin] text-[6vmin] text-center text-balance whitespace-normal text-white animate-tv-pop motion-reduce:animate-none">
       {text}
     </span>
   );

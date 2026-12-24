@@ -2,6 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+/* TV view colors */
+:root {
+  --tv-felt: 12 64 48; /* #0c4030 */
+  --tv-deep: 7 43 32; /* #072b20 */
+  --tv-tile: 21 83 63; /* #15533f */
+  --tv-soft: 185 211 196; /* #b9d3c4 */
+  --tv-made: 91 227 154; /* #5be39a */
+  --tv-miss: 217 58 69; /* #d93a45 */
+  --tv-loss: 255 163 163; /* #ffa3a3 */
+  --tv-blind: 211 184 255; /* #d3b8ff */
+  --tv-low: 158 203 255; /* #9ecbff */
+  --tv-over: 255 148 71; /* #ff9447 */
+  --tv-under: 111 233 255; /* #6fe9ff */
+}
+
+/* Tablet screens look dimmer than laptops and TVs */
+.tv-bright {
+  --tv-felt: 13 107 71; /* #0d6b47 */
+  --tv-deep: 6 74 48; /* #064a30 */
+  --tv-tile: 20 130 87; /* #148257 */
+  --tv-soft: 217 242 227; /* #d9f2e3 */
+  --tv-made: 116 245 174; /* #74f5ae */
+  --tv-miss: 229 50 63; /* #e5323f */
+  --tv-loss: 255 208 208; /* #ffd0d0 */
+  --tv-blind: 234 220 255; /* #eadcff */
+  --tv-low: 194 223 255; /* #c2dfff */
+  --tv-over: 255 182 112; /* #ffb670 */
+  --tv-under: 148 240 255; /* #94f0ff */
+}
+
 body {
   background: linear-gradient(135deg, #d1fae5 0%, #e0e7ff 50%, #fae8ff 100%);
   background-attachment: fixed;

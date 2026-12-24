@@ -1,3 +1,4 @@
+import { useContext } from "react";
 import type { GameSetup, Round } from "../../types";
 import type { GameSubscriptionState } from "../../hooks/useGameSubscription";
 import { calculateStandings } from "../../utils/ranking";
@@ -13,6 +14,7 @@ import TvMessage from "./TvMessage";
 import TvMiniLeaderboard from "./TvMiniLeaderboard";
 import TvPlayingScene from "./TvPlayingScene";
 import TvStandingsScene from "./TvStandingsScene";
+import { TvShellContext } from "./tvShellContext";
 
 const ROUND_SCENES = {
   blind: TvBlindScene,
@@ -38,6 +40,7 @@ export default function TvStage({
   completedRounds: Round[];
   currentRound: Round | null;
 }) {
+  const { isCompact, showScores } = useContext(TvShellContext);
   const names = getDisplayNames(setup.players);
   const standings = calculateStandings(completedRounds, setup.players.length);
 
@@ -74,8 +77,9 @@ export default function TvStage({
 
   const RoundScene = ROUND_SCENES[scene];
   const showSidebar =
+    showScores &&
     completedRounds.length > 0 &&
-    setup.players.length <= TV_MAX_PLAYERS_WITH_SIDEBAR;
+    (isCompact || setup.players.length <= TV_MAX_PLAYERS_WITH_SIDEBAR);
 
   return (
     <RoundScene
