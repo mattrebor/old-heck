@@ -54,10 +54,10 @@ export default function TvMiniLeaderboard({
   return (
     <aside
       data-testid="tv-mini-leaderboard"
-      className={`flex-none flex flex-col portrait:flex-row portrait:gap-[4vw] rounded-[2.4vmin] bg-tv-deep px-[1.5vw] py-[2vmin] leading-[1.18] ${
+      className={`w-full flex-none landscape:flex-1 landscape:min-h-0 flex flex-col portrait:flex-row portrait:gap-[4vw] rounded-[2.4vmin] bg-tv-deep px-[1.5vw] py-[2vmin] leading-[1.18] ${
         isCompact
-          ? "w-[31vw] portrait:w-full text-[6vmin]"
-          : "w-[25vw] text-[4.6vmin]"
+          ? "text-[6vmin]"
+          : "text-[4.6vmin]"
       }`}
     >
       <LeaderboardGroup

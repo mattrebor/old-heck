@@ -11,11 +11,13 @@ export default function TvBlindScene({
   round,
   maxRounds,
   names,
+  trumpStrip,
   sidebar,
 }: {
   round: Round;
   maxRounds: number;
   names: string[];
+  trumpStrip: ReactNode;
   sidebar: ReactNode;
 }) {
   const { isCompact, isPortrait } = useContext(TvShellContext);
@@ -38,6 +40,7 @@ export default function TvBlindScene({
       status="Blind bidding"
     >
       <div className="flex-1 min-w-0 flex flex-col gap-[2.2vmin]">
+        {trumpStrip}
         <TvHero label="Double points" text="Blind bids?" />
         <p className="text-[6vmin] leading-tight text-tv-soft truncate">
           {blindPlayers.length > 0

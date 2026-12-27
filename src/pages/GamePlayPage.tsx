@@ -23,6 +23,7 @@ import GameErrorState from "../components/GameErrorState";
 import EditSetupDialog from "../components/EditSetupDialog";
 import BidCollector from "../components/BidCollector";
 import RoundEditor from "../components/RoundEditor";
+import TrumpBar from "../components/trump/TrumpBar";
 import Totals from "../components/Totals";
 import ShareModal from "../components/ShareModal";
 
@@ -370,6 +371,22 @@ export default function GamePlayPage({
     saveRound(gameId, updatedRound, "results");
   }
 
+  function handleUpdateTrump(changes: Pick<Round, "trump" | "isTrumpPlayed">) {
+    if (!currentRound || !gameId) return;
+    const updatedRound = { ...currentRound, ...changes };
+    setCurrentRound(updatedRound);
+
+    // This saves the whole round, including any blind bid still waiting to be
+    // saved. That older save would otherwise undo this one.
+    debouncedSaveRef.current.cancel();
+    saveRound(
+      gameId,
+      updatedRound,
+      currentPhase === "results" ? "results" : "bidding",
+      biddingPhase
+    );
+  }
+
   async function handleCompleteRound() {
     if (!currentRound || !gameId || !setup) return;
 
@@ -521,7 +538,11 @@ export default function GamePlayPage({
 
   async function saveSetupChanges(newSetup: GameSetup) {
     if (!gameId) return;
-    const newRound = createRound(newSetup, 1);
+    const newRound: Round = {
+      ...createRound(newSetup, 1),
+      // Firestore refuses undefined, so leave it out when it isn't picked yet
+      ...(currentRound?.trump && { trump: currentRound.trump }),
+    };
 
     await updateGameRound(gameId, {
       setup: newSetup,
@@ -601,6 +622,17 @@ export default function GamePlayPage({
           )}
         </div>
       </div>
+
+      {currentRound && (currentPhase === "bidding" || currentPhase === "results") && (
+        <TrumpBar
+          key={currentRound.roundNumber}
+          trump={currentRound.trump}
+          isTrumpPlayed={currentRound.isTrumpPlayed ?? false}
+          canMarkPlayed={currentPhase === "results"}
+          onTrumpChange={(trump) => handleUpdateTrump({ trump })}
+          onPlayedChange={(isTrumpPlayed) => handleUpdateTrump({ isTrumpPlayed })}
+        />
+      )}
 
       {/* Current Round - Bidding Phase */}
       {currentRound && currentPhase === "bidding" && (

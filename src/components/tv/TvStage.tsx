@@ -14,6 +14,8 @@ import TvMessage from "./TvMessage";
 import TvMiniLeaderboard from "./TvMiniLeaderboard";
 import TvPlayingScene from "./TvPlayingScene";
 import TvStandingsScene from "./TvStandingsScene";
+import TvTrump from "./TvTrump";
+import TvTrumpMoment from "./TvTrumpMoment";
 import { TvShellContext } from "./tvShellContext";
 
 const ROUND_SCENES = {
@@ -40,7 +42,7 @@ export default function TvStage({
   completedRounds: Round[];
   currentRound: Round | null;
 }) {
-  const { isCompact, showScores } = useContext(TvShellContext);
+  const { isCompact, isPortrait, showScores } = useContext(TvShellContext);
   const names = getDisplayNames(setup.players);
   const standings = calculateStandings(completedRounds, setup.players.length);
 
@@ -76,20 +78,40 @@ export default function TvStage({
   }
 
   const RoundScene = ROUND_SCENES[scene];
-  const showSidebar =
-    showScores &&
+  const hasRoomForSidebar =
+    isCompact || setup.players.length <= TV_MAX_PLAYERS_WITH_SIDEBAR;
+  const leaderboard = showScores &&
     completedRounds.length > 0 &&
-    (isCompact || setup.players.length <= TV_MAX_PLAYERS_WITH_SIDEBAR);
+    hasRoomForSidebar && <TvMiniLeaderboard standings={standings} names={names} />;
+  // A small screen has a side column only while it shows the scores
+  const hasSideColumn =
+    !isPortrait && hasRoomForSidebar && (!isCompact || Boolean(leaderboard));
+  const trumpProps = { round: currentRound, isPlaying: scene === "playing" };
 
   return (
-    <RoundScene
-      key={currentRound.roundNumber}
-      round={currentRound}
-      maxRounds={setup.maxRounds}
-      names={names}
-      sidebar={
-        showSidebar && <TvMiniLeaderboard standings={standings} names={names} />
-      }
-    />
+    <>
+      <RoundScene
+        key={currentRound.roundNumber}
+        round={currentRound}
+        maxRounds={setup.maxRounds}
+        names={names}
+        trumpStrip={!hasSideColumn && <TvTrump {...trumpProps} variant="strip" />}
+        sidebar={
+          hasSideColumn ? (
+            <div
+              className={`flex-none flex flex-col gap-[1.6vmin] ${
+                isCompact ? "w-[31vw]" : "w-[25vw]"
+              }`}
+            >
+              <TvTrump {...trumpProps} variant={leaderboard ? "card" : "tall"} />
+              {leaderboard}
+            </div>
+          ) : (
+            leaderboard
+          )
+        }
+      />
+      <TvTrumpMoment key={`trump-${currentRound.roundNumber}`} round={currentRound} />
+    </>
   );
 }

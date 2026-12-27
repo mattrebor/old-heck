@@ -13,6 +13,7 @@ import GameInfoHeader from "../components/GameInfoHeader";
 import GameCompleteSection from "../components/GameCompleteSection";
 import Totals from "../components/Totals";
 import ViewOnlyPlayerCard from "../components/view/ViewOnlyPlayerCard";
+import ViewOnlyTrump from "../components/view/ViewOnlyTrump";
 import BidTrackerCard from "../components/bid/BidTrackerCard";
 
 export default function GameViewPage() {
@@ -149,6 +150,8 @@ export default function GameViewPage() {
               </div>
             </div>
           )}
+
+          <ViewOnlyTrump round={currentRound} isPlaying={currentPhase === "results"} />
 
           <div className="space-y-3">
             {(() => {

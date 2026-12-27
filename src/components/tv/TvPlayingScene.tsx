@@ -10,6 +10,7 @@ import {
   getTileColumns,
   paginate,
 } from "../../utils/tvLayout";
+import FitText from "./FitText";
 import TvBidStatus from "./TvBidStatus";
 import TvLayout from "./TvLayout";
 import TvPageMarker from "./TvPageMarker";
@@ -22,11 +23,13 @@ export default function TvPlayingScene({
   round,
   maxRounds,
   names,
+  trumpStrip,
   sidebar,
 }: {
   round: Round;
   maxRounds: number;
   names: string[];
+  trumpStrip: ReactNode;
   sidebar: ReactNode;
 }) {
   const { isCompact, isPortrait } = useContext(TvShellContext);
@@ -61,12 +64,18 @@ export default function TvPlayingScene({
       }
     >
       <div className="flex-1 min-w-0 flex flex-col gap-[1.6vmin]">
-        <p
-          data-testid="tv-starting-player"
-          className="flex-none text-[7vmin] leading-[1.15] text-tv-gold truncate"
-        >
-          Starting: {names[round.firstBidderIndex]}
-        </p>
+        <div className="flex-none flex portrait:flex-col items-center portrait:items-stretch justify-between gap-x-[2vw] gap-y-[1vmin]">
+          <div
+            data-testid="tv-starting-player"
+            className="flex-1 portrait:flex-none min-w-0 text-tv-gold"
+          >
+            <FitText
+              text={`Starting: ${names[round.firstBidderIndex]}`}
+              className="text-[7vmin]"
+            />
+          </div>
+          {trumpStrip}
+        </div>
         <div
           key={pageIndex}
           className="flex-1 min-h-0 grid auto-rows-fr gap-x-[1.1vw] gap-y-[1.6vmin]"

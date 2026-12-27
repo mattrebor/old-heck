@@ -64,6 +64,7 @@ export default {
           "on-blind": "#4b1d8f",
           low: "rgb(var(--tv-low) / <alpha-value>)",
           over: "rgb(var(--tv-over) / <alpha-value>)",
+          suit: "#ff7070", // Hearts and diamonds
           under: "rgb(var(--tv-under) / <alpha-value>)",
         },
         // Accent colors - MORE VIBRANT

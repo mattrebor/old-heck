@@ -95,6 +95,10 @@ Game {
 
 **Important**: `setup` and `createdBy` are immutable per Firestore security rules. Use `updateGameRound()` which handles `undefined` → `deleteField()` conversion.
 
+### Trump
+
+Each `Round` has optional `trump` (`Suit | "none"`) and `isTrumpPlayed` (someone has played the first trump). Both are missing in older rounds and until the owner sets them in `TrumpBar`, so leave them out instead of writing `undefined`, which Firestore refuses inside a round. The TV shows them with `TvTrump`, and `TvTrumpMoment` announces the first trump. Draw suits with `SuitIcon`: iPhones and iPads can show the characters as emoji.
+
 ### Scoring Logic
 
 The scoring formula is defined in `src/scoring.ts`:
@@ -283,6 +287,7 @@ src/
 ├── components/       # Reusable UI components
 │   ├── bid/          # Bidding phase sub-components (reduce complexity)
 │   ├── results/      # Results phase sub-components (reduce complexity)
+│   ├── trump/        # Trump bar and suit symbols
 │   ├── view/         # View-only page sub-components (reduce complexity)
 │   └── *.tsx         # Top-level components (orchestrators)
 ├── pages/           # Route-level page components

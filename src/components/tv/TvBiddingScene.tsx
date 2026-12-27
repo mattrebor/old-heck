@@ -21,11 +21,13 @@ export default function TvBiddingScene({
   round,
   maxRounds,
   names,
+  trumpStrip,
   sidebar,
 }: {
   round: Round;
   maxRounds: number;
   names: string[];
+  trumpStrip: ReactNode;
   sidebar: ReactNode;
 }) {
   const { isCompact, showScores } = useContext(TvShellContext);
@@ -113,6 +115,7 @@ export default function TvBiddingScene({
       status={!isRoomy && status}
     >
       <div className="flex-1 min-w-0 flex flex-col gap-[2.2vmin]">
+        {trumpStrip}
         <TvHero
           label={getHeroLabel()}
           text={currentBidder === null ? "Bids are in" : names[currentBidder]}

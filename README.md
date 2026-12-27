@@ -15,6 +15,7 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 - **My Games**: View all your created games with status indicators (in progress/completed)
 - **Delete Games**: Remove unwanted games from your list with confirmation
 - **View-Only Links**: Share live game progress with spectators
+- **Trump Tracking**: Record each round's trump suit and when it is first played, shown on the TV
 - **TV View**: Big-screen, display-only scoreboard for a laptop connected to a TV, readable from about 10 feet
 - **Real-Time Change Animations**: Spectators see visual pulse effects when bids/results are entered or phase changes
 - **End Game Early**: Option to finish games prematurely if needed
@@ -300,6 +301,12 @@ The app provides a seamless flow with automatic progression between phases:
 6. Game automatically saves and starts the next round
 7. Repeat until max rounds reached
 
+**Trump**
+- Tap the suit (or **No trump**) in the bar at the top of the game page once it is flipped. **Change** corrects it
+- After bidding, tap **Trump has been played** when the first trump of the round is played. **Undo** takes it back
+- The bar stays on screen while you scroll through the results, and starts empty each round. Leaving it empty doesn't hold up the game
+- The TV view and view-only page show the suit right away
+
 **Auto-Save Throughout**
 - **Bid entries**: Auto-save on every change (blind bids 250ms after the last change)
 - **Result entries**: Auto-save immediately after marking Made it/Missed it
@@ -329,6 +336,7 @@ The app provides a seamless flow with automatic progression between phases:
 - Shows one thing at a time and follows the game by itself:
   - **Bidding**: who is up, who is next, tricks bid so far, how far over (🔥 orange) or under (❄️ blue) the bids are, with a glow when they swing from one to the other, and the bid the last player can't make
   - **Playing**: who starts and everyone's bid, turning green or red as results are entered
+  - **Trump** stays on screen while bidding and playing, with **Played** or **Not played yet**. The first trump played fills the screen for a moment
   - **Between rounds**: full standings with points gained and places moved, rows sliding to their new places, and a crown for a new leader, until the next round starts
   - **Game over**: the podium, alternating with the final standings
 - A small top 3 / bottom 3 leaderboard shows during rounds with up to 16 players (bottom 3 needs at least 8)
@@ -424,8 +432,10 @@ src/
 │   ├── results/         # Results phase sub-components
 │   │   └── ResultPlayerCard.tsx     # Result entry player card
 │   ├── tv/              # TV view scenes and their building blocks
+│   ├── trump/           # Trump bar, suit buttons and suit symbols
 │   ├── view/            # View-only page sub-components
-│   │   └── ViewOnlyPlayerCard.tsx   # Read-only player card for spectators
+│   │   ├── ViewOnlyPlayerCard.tsx   # Read-only player card for spectators
+│   │   └── ViewOnlyTrump.tsx        # Trump suit and whether it was played
 │   ├── setup/           # Game setup sub-components
 │   │   ├── SeatingEditor.tsx # Who plays, where they sit and who starts
 │   │   ├── PlayerPicker.tsx  # Past players as buttons, and typed names
@@ -450,6 +460,7 @@ src/
 │   ├── rounds.ts        # Round calculations
 │   ├── seating.ts       # Add, remove, move and swap players
 │   ├── frequentPlayers.ts # Orders past players by games played
+│   ├── trump.ts         # Suit names and colors
 │   ├── suits.ts         # Player suit assignment
 │   ├── debounce.ts      # Debounce utility for auto-save
 │   └── transport.ts     # Picks a Firestore connection that keeps Safari live
