@@ -35,6 +35,7 @@ export function buildTvGame(state: TvState, players: string[]): Omit<Game, 'id'>
 
   // The widest suit name and status
   current.trump = '♦';
+  current.isTrumpPlayed = state === 'playing';
 
   // A two-digit blind bid is the widest thing a tile has to hold
   current.scores[0] = { ...current.scores[0], bid: 12, blindBid: true };

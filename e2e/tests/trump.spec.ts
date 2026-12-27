@@ -45,7 +45,8 @@ test.describe('Trump', () => {
     await gamePage.setRegularBid(0, 0);
     await gamePage.setRegularBid(1, 0);
     await gamePage.completeRegularBidding();
-    await expect(tv.getByTestId('tv-trump-status')).toHaveText('Not played yet');
+    await expect(tv.getByTestId('tv-starting-player')).toBeVisible();
+    await expect(tv.getByTestId('tv-trump-status')).toHaveCount(0);
 
     // The TV announces the first trump, then goes back to the bids
     await page.getByTestId('trump-mark-played').click();
@@ -60,7 +61,7 @@ test.describe('Trump', () => {
     await expect(tv.getByTestId('tv-trump-moment')).toHaveCount(0);
 
     await page.getByTestId('trump-undo-played').click();
-    await expect(tv.getByTestId('tv-trump-status')).toHaveText('Not played yet');
+    await expect(tv.getByTestId('tv-trump-status')).toHaveCount(0);
     await page.getByTestId('trump-mark-played').click();
 
     // Recording results keeps it, also after a refresh

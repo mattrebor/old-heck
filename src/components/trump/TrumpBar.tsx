@@ -55,8 +55,7 @@ export default function TrumpBar({
             </span>
             {trump !== "none" && (
               <span data-testid="trump-status" className="block text-sm font-semibold text-gray-700">
-                {!hasPlayedState && "Trump"}
-                {hasPlayedState && (isTrumpPlayed ? "Trump played" : "Trump not played yet")}
+                {hasPlayedState && isTrumpPlayed ? "Trump played" : "Trump"}
               </span>
             )}
           </p>

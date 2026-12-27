@@ -336,7 +336,7 @@ The app provides a seamless flow with automatic progression between phases:
 - Shows one thing at a time and follows the game by itself:
   - **Bidding**: who is up, who is next, tricks bid so far, how far over (🔥 orange) or under (❄️ blue) the bids are, with a glow when they swing from one to the other, and the bid the last player can't make
   - **Playing**: who starts and everyone's bid, turning green or red as results are entered
-  - **Trump** stays on screen while bidding and playing, with **Played** or **Not played yet**. The first trump played fills the screen for a moment
+  - **Trump** stays on screen while bidding and playing, with **Played** once the first trump is played. The first trump played fills the screen for a moment
   - **Between rounds**: full standings with points gained and places moved, rows sliding to their new places, and a crown for a new leader, until the next round starts
   - **Game over**: the podium, alternating with the final standings
 - A small top 3 / bottom 3 leaderboard shows during rounds with up to 16 players (bottom 3 needs at least 8)

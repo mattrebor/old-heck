@@ -25,9 +25,9 @@ export default function ViewOnlyTrump({
       <span className="flex-1 text-lg font-bold">
         {trump === "none" ? "No trump" : `Trump: ${getTrumpName(trump)}`}
       </span>
-      {isSuit && isPlaying && (
+      {isSuit && isPlaying && isTrumpPlayed && (
         <span className="text-base font-semibold text-gray-700">
-          {isTrumpPlayed ? "Played" : "Not played yet"}
+          Played
         </span>
       )}
     </div>

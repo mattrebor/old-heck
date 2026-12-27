@@ -25,17 +25,12 @@ export default function TvTrump({
   const color = isSuit && isRedSuit(trump) ? "text-tv-suit" : "text-tv-ink";
   const status = isSuit && !isPlaying ? (
     <span className="flex-none text-tv-soft">Trump</span>
-  ) : isSuit && (
+  ) : isSuit && isTrumpPlayed && (
     <span
-      key={String(isTrumpPlayed)}
       data-testid="tv-trump-status"
-      className={`flex-none whitespace-nowrap animate-tv-pop motion-reduce:animate-none ${
-        isTrumpPlayed
-          ? "rounded-[1.2vmin] bg-tv-gold px-[1.4vmin] text-tv-on-gold"
-          : "text-tv-soft"
-      }`}
+      className="flex-none whitespace-nowrap rounded-[1.2vmin] bg-tv-gold px-[1.4vmin] text-tv-on-gold animate-tv-pop motion-reduce:animate-none"
     >
-      {isTrumpPlayed ? "Played" : "Not played yet"}
+      Played
     </span>
   );
 
