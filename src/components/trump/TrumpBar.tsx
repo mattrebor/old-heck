@@ -5,9 +5,8 @@ import SuitIcon from "./SuitIcon";
 import SuitPicker from "./SuitPicker";
 
 /**
- * Records the round's trump, and when the first one is played. Once trump can be
- * marked as played, it stays at the top of the screen while scrolling through the
- * results. Give it a key per round.
+ * Records the round's trump, and when the first one is played. Give it a key per
+ * round.
  */
 export default function TrumpBar({
   trump,
@@ -35,9 +34,7 @@ export default function TrumpBar({
   return (
     <div
       data-testid="trump-bar"
-      className={`mb-4 rounded-xl border-2 border-bid-400 bg-white p-3 shadow-card-hover ${
-        hasPlayedState ? "sticky top-2 z-20" : ""
-      }`}
+      className="mb-4 rounded-xl border-2 border-bid-400 bg-white p-3 shadow-card"
     >
       {trump === undefined || isChanging ? (
         <>

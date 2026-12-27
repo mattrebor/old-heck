@@ -304,7 +304,7 @@ The app provides a seamless flow with automatic progression between phases:
 **Trump**
 - Tap the suit (or **No trump**) in the bar at the top of the game page once it is flipped. **Change** corrects it
 - After bidding, tap **Trump has been played** when the first trump of the round is played. **Undo** takes it back
-- The bar stays on screen while you scroll through the results, and starts empty each round. Leaving it empty doesn't hold up the game
+- The bar starts empty each round. Leaving it empty doesn't hold up the game
 - The TV view and view-only page show the suit right away
 
 **Auto-Save Throughout**
