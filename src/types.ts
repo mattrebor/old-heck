@@ -2,6 +2,9 @@ import type { Timestamp } from "firebase/firestore";
 
 export type Suit = "♠" | "♥" | "♦" | "♣";
 
+/** "none" is a round played without trump */
+export type Trump = Suit | "none";
+
 export type PlayerScore = {
   name: string;
   bid: number;
@@ -21,6 +24,10 @@ export type Round = {
   roundNumber: number;
   scores: PlayerScore[];
   firstBidderIndex: number;
+  /** Missing until it is picked, and in rounds from before trump was recorded */
+  trump?: Trump;
+  /** Whether anyone has played a trump yet this round */
+  isTrumpPlayed?: boolean;
 };
 
 export type GameSetup = {
