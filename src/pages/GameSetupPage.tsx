@@ -43,7 +43,6 @@ export default function GameSetupPage() {
       const gameId = await createGame(setup, {
         uid: user.uid,
         displayName: user.displayName,
-        email: user.email,
       });
       navigate(`/game/${gameId}`);
     } catch (error) {

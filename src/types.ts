@@ -52,7 +52,8 @@ export type Game = {
   createdBy?: {
     uid: string;
     displayName: string | null;
-    email: string | null;
+    /** Only in older games, until their owner opens My Games */
+    email?: string | null;
   };
   setup: GameSetup;
   rounds: Round[];

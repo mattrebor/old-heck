@@ -19,7 +19,9 @@ service cloud.firestore {
     function isValidNewGame() {
       let data = request.resource.data;
       return data.createdBy.uid == request.auth.uid
-          && data.createdBy.email == request.auth.token.email
+          // Games are public, so an email isn't needed. Pages opened before
+          // this change still send it
+          && data.createdBy.get('email', request.auth.token.email) == request.auth.token.email
           && data.keys().hasAll(['createdBy', 'setup', 'rounds', 'createdAt', 'updatedAt', 'status'])
           && data.rounds is list
           && data.status in ['in_progress', 'completed'];
@@ -36,6 +38,13 @@ service cloud.firestore {
           && oldData.get('inProgressRound', {}).get('roundNumber', 0) == 1;
     }
 
+    // Helper function to check if the only change to the creator is that the
+    // email, which older games were saved with, is removed
+    function onlyRemovesEmail(oldCreator, newCreator) {
+      return newCreator.diff(oldCreator).affectedKeys().hasOnly(['email'])
+          && !('email' in newCreator);
+    }
+
     // Helper function to validate game update data
     function isValidGameUpdate() {
       let data = request.resource.data;
@@ -44,7 +53,8 @@ service cloud.firestore {
       // Prevent changing the creator (if it exists)
       // Allow setup changes only if canEditSetup() returns true
       let createdByUnchanged = !data.keys().hasAll(['createdBy']) ||
-                                data.createdBy == resource.data.createdBy;
+                                data.createdBy == resource.data.createdBy ||
+                                onlyRemovesEmail(resource.data.createdBy, data.createdBy);
 
       return createdByUnchanged
           && data.createdAt == resource.data.createdAt

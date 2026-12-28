@@ -89,7 +89,7 @@ Game {
   currentPhase?: "bidding" | "results" | "score-review" | "completed"
   biddingPhase?: "blind-declaration-and-entry" | "regular-bid-entry"
   status: "in_progress" | "completed"
-  createdBy?: { uid, displayName, email }
+  createdBy?: { uid, displayName }  // Games are public: never save an email
 }
 ```
 
