@@ -38,7 +38,6 @@ export async function createTestGame(setup: GameSetup, userId: string): Promise<
     createdBy: {
       uid: userId,
       displayName: 'Test User',
-      email: 'test@example.com',
     },
     createdAt: new Date(),
     updatedAt: new Date(),

@@ -17,6 +17,7 @@ vi.mock('../firebase', () => ({
   loadGame: vi.fn(),
   updateInProgressRound: vi.fn(),
   markGameComplete: vi.fn(),
+  removeOwnerEmails: vi.fn(),
   deleteGame: vi.fn(),
   signInWithGoogle: vi.fn(),
   signOut: vi.fn(),

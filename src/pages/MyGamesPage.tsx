@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { collection, query, where, orderBy, onSnapshot } from "firebase/firestore";
-import { db, deleteGame } from "../firebase";
+import { db, deleteGame, removeOwnerEmails } from "../firebase";
 import { useAuth } from "../contexts/AuthContext";
 import type { Game } from "../types";
 import Header from "../components/Header";
@@ -13,6 +13,8 @@ export default function MyGamesPage() {
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [gameToDelete, setGameToDelete] = useState<string | null>(null);
+
+  const hasRemovedEmails = useRef(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -36,6 +38,15 @@ export default function MyGamesPage() {
       })) as Game[];
       setGames(gamesData);
       setLoading(false);
+
+      // Once per visit: a refused change brings the emails back, which would
+      // otherwise try again forever
+      if (!hasRemovedEmails.current) {
+        hasRemovedEmails.current = true;
+        removeOwnerEmails(gamesData).catch((error) =>
+          console.error("Error removing emails from games:", error)
+        );
+      }
     });
 
     return () => unsubscribe();

@@ -93,7 +93,6 @@ export async function createGame(
   createdBy?: {
     uid: string;
     displayName: string | null;
-    email: string | null;
   }
 ): Promise<string> {
   const gameId = generateGameId();
@@ -177,6 +176,19 @@ export async function updateInProgressRound(
     inProgressRound: round,
     currentPhase: phase,
   });
+}
+
+/**
+ * Remove the owner's email from games that still have it. Anyone with a link
+ * can read a game, and older ones were saved with the email.
+ */
+export async function removeOwnerEmails(games: Game[]): Promise<void> {
+  const withEmail = games.filter((game) => game.createdBy && "email" in game.createdBy);
+  await Promise.all(
+    withEmail.map((game) =>
+      updateDoc(doc(db, "games", game.id!), { "createdBy.email": deleteField() })
+    )
+  );
 }
 
 /**

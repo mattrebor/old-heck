@@ -15,7 +15,7 @@ The security rules implement the following permissions model:
 
 #### Create Access (Authenticated Users Only)
 - Only **authenticated users** can create new games
-- The `createdBy` field must match the authenticated user's UID and email
+- The `createdBy` field must match the authenticated user's UID
 - Required fields are validated: `createdBy`, `setup`, `rounds`, `createdAt`, `updatedAt`, `status`
 - The `status` must be either `in_progress` or `completed`
 
@@ -24,7 +24,7 @@ The security rules implement the following permissions model:
 - The creator is identified by matching `createdBy.uid` with the authenticated user's UID
 - **Legacy games** (created before authentication) without `createdBy` can be updated by any authenticated user
 - Critical fields cannot be modified:
-  - `createdBy` (prevents ownership transfer, if it exists)
+  - `createdBy` (prevents ownership transfer, if it exists), except to remove the email older games were saved with
   - `setup` (can only be edited before first round, when no bids entered)
   - `createdAt` (prevents tampering with creation timestamp)
 - Allowed updates: `rounds`, `inProgressRound`, `currentPhase`, `biddingPhase`, `status`, `updatedAt`
@@ -37,7 +37,7 @@ The security rules implement the following permissions model:
 The rules enforce several security constraints:
 
 1. **Creator Validation**: When creating a game, the `createdBy.uid` must match `request.auth.uid`
-2. **Email Validation**: The `createdBy.email` must match `request.auth.token.email`
+2. **Email**: New games don't include one, because anyone can read a game. If `createdBy.email` is sent, it must match `request.auth.token.email`
 3. **Immutable Fields**: Once created, `createdBy`, `setup`, and `createdAt` cannot be changed
 4. **Status Validation**: The `status` field must be either `in_progress` or `completed`
 5. **Default Deny**: All other collections are denied by default
@@ -157,7 +157,7 @@ This ensures **backwards compatibility** - old games continue to work while new 
 ```javascript
 // Authenticated user creates a game
 createGame({
-  createdBy: { uid: currentUser.uid, email: currentUser.email, ... },
+  createdBy: { uid: currentUser.uid, ... },
   setup: { players: [...], decks: 2, maxRounds: 10 },
   rounds: [],
   status: 'in_progress',
