@@ -15,9 +15,12 @@ const SHOW_SCORES_KEY = "tv-show-scores";
  * change doesn't bring the controls back.
  */
 export default function TvShell({
+  isOffline,
   canToggleScores,
   children,
 }: {
+  /** What is shown may be out of date */
+  isOffline: boolean;
   canToggleScores: boolean;
   children: ReactNode;
 }) {
@@ -35,7 +38,16 @@ export default function TvShell({
   const buttonProps = { isVisible: isPointerActive, isCompact };
 
   const controls = (
-    <div className="flex-none self-center flex gap-[10px]">
+    <div className="flex-none self-center flex items-center gap-[10px]">
+      {isOffline && (
+        <span
+          role="status"
+          data-testid="tv-offline"
+          className="rounded-full bg-tv-gold px-[0.6em] py-[0.15em] text-[0.7em] text-tv-deep"
+        >
+          Offline
+        </span>
+      )}
       {isCompact && canToggleScores && (
         <TvControlButton
           {...buttonProps}

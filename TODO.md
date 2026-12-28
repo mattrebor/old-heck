@@ -38,10 +38,10 @@
 - ✅ (HIGH) make result buttons (Made it/Missed it) side by side on mobile for compact layout
 - ✅ (MEDIUM) hide radio buttons in result cards for cleaner appearance
 - ✅ (HIGH) show score review phase after round 1 (was auto-starting round 2)
+- ✅ (LOW) allow editing blind bid, bids and results
 
 ## Remaining
 
 - (MEDIUM) Show score breakdown at the top of the page when blind bid phase
-- (LOW) allow editing blind bid, bids and results
 - (MEDIUM) do not allow blind bids of 0. It needs to be greater than 0
 - (LOW) The staging E2E job still runs against the prod Firebase project and leaves orphan test games (real-mode `deleteGame` is a no-op). Consider a separate staging Firebase project so post-merge E2E doesn't write to prod. Note: PR E2E now runs fully isolated against the emulator, so this is no longer on the critical path.

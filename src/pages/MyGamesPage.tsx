@@ -5,6 +5,7 @@ import { db, deleteGame, removeOwnerEmails } from "../firebase";
 import { useAuth } from "../contexts/AuthContext";
 import type { Game } from "../types";
 import Header from "../components/Header";
+import Toast from "../components/Toast";
 
 export default function MyGamesPage() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ export default function MyGamesPage() {
   const [games, setGames] = useState<Game[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [gameToDelete, setGameToDelete] = useState<string | null>(null);
 
   const hasRemovedEmails = useRef(false);
@@ -67,7 +69,7 @@ export default function MyGamesPage() {
       setGameToDelete(null);
     } catch (error) {
       console.error("Error deleting game:", error);
-      alert("Failed to delete game. Please try again.");
+      setDeleteError("Failed to delete game. Please try again.");
     }
   }
 
@@ -89,6 +91,13 @@ export default function MyGamesPage() {
   return (
     <div className="max-w-4xl mx-auto p-6">
       <Header />
+      {deleteError && (
+        <Toast
+          message={deleteError}
+          testId="delete-game-error"
+          onClose={() => setDeleteError("")}
+        />
+      )}
 
       <div className="bg-gradient-to-br from-felt-300 to-felt-200 rounded-2xl p-6 mb-8 border-4 border-felt-500 shadow-card-hover">
         <h2 className="text-2xl sm:text-3xl font-bold text-felt-600 mb-2 flex items-center gap-2 sm:gap-3">

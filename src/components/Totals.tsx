@@ -3,13 +3,17 @@ import type { Round } from "../types";
 import PlayerAvatar from "./PlayerAvatar";
 import BidDisplay from "./BidDisplay";
 import { calculateRanks } from "../utils/ranking";
+import FixRoundButton from "./results/FixRoundButton";
 
 export default function Totals({
   rounds,
   showDeltas = false,
+  onFixRound,
 }: {
   rounds: Round[];
   showDeltas?: boolean;
+  /** Leave out where the scores are only for viewing */
+  onFixRound?: (roundNumber: number) => void;
 }) {
   // When showing deltas (score review mode), auto-expand the latest round
   const latestRoundNumber = rounds.length > 0 ? rounds[rounds.length - 1].roundNumber : 0;
@@ -228,6 +232,13 @@ export default function Totals({
                       </div>
                     );
                   })}
+                  {onFixRound && (
+                    <FixRoundButton
+                      label="Fix a bid or result"
+                      testId={`totals-fix-round-mobile-${round.roundNumber}`}
+                      onClick={() => onFixRound(round.roundNumber)}
+                    />
+                  )}
                 </div>
               ) : (
                 <div className="px-3 py-2 overflow-x-auto">
@@ -383,7 +394,15 @@ export default function Totals({
                       }`}
                     >
                       <td className="px-5 pb-5 pt-2 text-sm text-gray-600">
-                        Details:
+                        {onFixRound ? (
+                          <FixRoundButton
+                            label="Fix"
+                            testId={`totals-fix-round-desktop-${round.roundNumber}`}
+                            onClick={() => onFixRound(round.roundNumber)}
+                          />
+                        ) : (
+                          "Details:"
+                        )}
                       </td>
                       {players.map((name) => {
                         const playerScore = round.scores.find(

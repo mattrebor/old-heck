@@ -19,6 +19,7 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 - **TV View**: Big-screen, display-only scoreboard for a laptop connected to a TV, readable from about 10 feet
 - **Real-Time Change Animations**: Spectators see visual pulse effects when bids/results are entered or phase changes
 - **End Game Early**: Option to finish games prematurely if needed
+- **Connection Warnings**: The play page says when changes aren't saved yet, and the TV shows "Offline" when it may be out of date
 - **Resume Anytime**: Refresh the page at any point and resume exactly where you left off
 - **Quick Rematch**: "New Game with Same Settings" button pre-fills setup page for fast game creation
 - **Auto-Scroll**: Page automatically scrolls to top when transitioning between game phases
@@ -51,6 +52,8 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 **Phase 3: Results** (Green Interface)
 - Simple "Made it" or "Missed it" selection for each player
 - **Auto-save**: Results save as soon as you tap them
+- **Fix a bid**: Correct a bid that was entered wrong before completing the round
+- **Impossible results**: A note appears when everyone is marked as made, because the bids never add up to the tricks
 - Manual completion required - click "Complete Round" button to proceed
 
 **Score Review Phase** (After Round 2+)
@@ -63,10 +66,11 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 ### Scoring System
 - **Regular Bids**:
   - Made bid: `(bid × bid) + 10` points
-  - Missed bid: `-(bid × bid)` points
+  - Missed bid: `-((bid × bid) + 10)` points
 - **Blind Bids** (2x multiplier):
   - Made bid: `2 × ((bid × bid) + 10)` points
-  - Missed bid: `2 × (-(bid × bid))` points
+  - Missed bid: `-2 × ((bid × bid) + 10)` points
+- **Fix Past Rounds**: Open a round in the score breakdown and tap **Fix a bid or result**. Scores and rankings update everywhere
 - **Running Totals**: Expandable score breakdown by round with player rankings
 - **Player Rankings**: Shows rank (#1, #2, etc.) based on total score; ties handled correctly
 - **Player Avatars**: Color-coded circles with initials for quick identification
@@ -430,7 +434,11 @@ src/
 │   │   ├── BlindBidSummary.tsx      # Blind bid summary (read-only)
 │   │   └── RegularBidPlayerRow.tsx  # Regular bidding player row
 │   ├── results/         # Results phase sub-components
-│   │   └── ResultPlayerCard.tsx     # Result entry player card
+│   │   ├── ResultPlayerCard.tsx     # Result entry player card
+│   │   ├── FixRoundDialog.tsx       # Correct bids and results of a round
+│   │   ├── FixPlayerRow.tsx         # One player in that dialog
+│   │   ├── FixRoundButton.tsx       # Opens that dialog
+│   │   └── ImpossibleResultsNote.tsx # Shown when everyone is marked as made
 │   ├── tv/              # TV view scenes and their building blocks
 │   ├── trump/           # Trump bar, suit buttons and suit symbols
 │   ├── view/            # View-only page sub-components
@@ -441,6 +449,7 @@ src/
 │   │   ├── PlayerPicker.tsx  # Past players as buttons, and typed names
 │   │   ├── SeatRow.tsx       # One seat in the list
 │   │   └── SeatActions.tsx   # Starts first / Rename / Remove bar
+│   ├── Toast.tsx        # Message about a problem, such as a failed save
 │   ├── EditSetupDialog.tsx # Edit setup before the first bid
 │   ├── Header.tsx       # Navigation with auth controls
 │   ├── BidCollector.tsx # Bidding phase orchestrator (52% smaller via composition)
@@ -458,6 +467,7 @@ src/
 │   └── AuthContext.tsx  # Authentication state
 ├── utils/               # Utility functions
 │   ├── rounds.ts        # Round calculations
+│   ├── roundFixes.ts    # Corrects bids and results, finds impossible ones
 │   ├── seating.ts       # Add, remove, move and swap players
 │   ├── frequentPlayers.ts # Orders past players by games played
 │   ├── trump.ts         # Suit names and colors
@@ -517,25 +527,25 @@ Points are based on whether you made your bid, not how many tricks you took:
 
 **Regular Bids:**
 - **Made bid** (took exactly what you bid): `(bid × bid) + 10` points
-- **Missed bid** (took any other number): `-(bid × bid)` points
+- **Missed bid** (took any other number): `-((bid × bid) + 10)` points
 
 **Blind Bids (2x Multiplier):**
 - **Made bid**: `2 × ((bid × bid) + 10)` points
-- **Missed bid**: `2 × (-(bid × bid))` points
+- **Missed bid**: `-2 × ((bid × bid) + 10)` points
 
 **Examples:**
 
 Regular bid of 3 tricks:
 - Make it: `(3 × 3) + 10 = +19` points ✓
-- Miss it: `-(3 × 3) = -9` points ✗
+- Miss it: `-((3 × 3) + 10) = -19` points ✗
 
 Blind bid of 3 tricks:
 - Make it: `2 × 19 = +38` points ✓✓
-- Miss it: `2 × (-9) = -18` points ✗✗
+- Miss it: `2 × (-19) = -38` points ✗✗
 
 Bid of 0 tricks (regular):
 - Make it: `(0 × 0) + 10 = +10` points ✓
-- Miss it: `-(0 × 0) = 0` points ✗
+- Miss it: `-((0 × 0) + 10) = -10` points ✗
 
 ### Game Length
 - Maximum rounds: `((52 × number of decks) − 1) ÷ number of players` (one card is reserved to flip for the trump suit each round)

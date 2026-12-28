@@ -5,6 +5,7 @@ import {
   db,
   loadGame,
   updateGameRound,
+  updateInProgressRound,
   markGameComplete,
   generateShareToken,
   claimShareToken,
@@ -14,8 +15,10 @@ import type { Game } from "../types";
 import type { GameSetup, Round } from "../types";
 import { hasResultRecorded } from "../types";
 import { calculateOldHeckScore } from "../scoring";
+import { useGameConnection } from "../hooks/useGameConnection";
 import { debounce } from "../utils/debounce";
 import { createRound } from "../utils/rounds";
+import { hasImpossibleResults } from "../utils/roundFixes";
 import { commitPhaseTransition } from "../utils/gameTransitions";
 import { navigateToNewGameWithSetup } from "../utils/navigation";
 import Header from "../components/Header";
@@ -23,9 +26,13 @@ import GameErrorState from "../components/GameErrorState";
 import EditSetupDialog from "../components/EditSetupDialog";
 import BidCollector from "../components/BidCollector";
 import RoundEditor from "../components/RoundEditor";
+import FixRoundButton from "../components/results/FixRoundButton";
+import FixRoundDialog from "../components/results/FixRoundDialog";
+import ImpossibleResultsNote from "../components/results/ImpossibleResultsNote";
 import TrumpBar from "../components/trump/TrumpBar";
 import Totals from "../components/Totals";
 import ShareModal from "../components/ShareModal";
+import Toast from "../components/Toast";
 
 type RoundPhase = "bidding" | "results" | "score-review" | "completed";
 
@@ -33,22 +40,8 @@ type RoundPhase = "bidding" | "results" | "score-review" | "completed";
 const AUTO_SAVE_DEBOUNCE_MS = 250;
 const NAVIGATION_DELAY_MS = 500;
 
-async function saveRound(
-  gameId: string,
-  round: Round,
-  phase: "bidding" | "results",
-  biddingPhase?: "blind-declaration-and-entry" | "regular-bid-entry"
-): Promise<void> {
-  try {
-    await updateGameRound(gameId, {
-      inProgressRound: round,
-      currentPhase: phase,
-      ...(phase === "bidding" && biddingPhase && { biddingPhase }),
-    });
-  } catch (error) {
-    console.error(`Failed to auto-save ${phase}:`, error);
-  }
-}
+const SAVE_FAILED_MESSAGE =
+  "The last change couldn't be saved. Check it and try again.";
 
 export default function GamePlayPage({
   isSharedAccess = false,
@@ -81,6 +74,31 @@ export default function GamePlayPage({
   const [playersExpanded, setPlayersExpanded] = useState(false);
   const [showEndGameDialog, setShowEndGameDialog] = useState(false);
   const [showEditSetup, setShowEditSetup] = useState(false);
+  const [roundToFix, setRoundToFix] = useState<Round | null>(null);
+  const [saveError, setSaveError] = useState("");
+  const { hasUnsavedChanges } = useGameConnection(gameId);
+
+  function reportSaveError(context: string, error: unknown) {
+    console.error(context, error);
+    setSaveError(SAVE_FAILED_MESSAGE);
+  }
+
+  async function saveRound(
+    gameId: string,
+    round: Round,
+    phase: "bidding" | "results",
+    biddingPhase?: "blind-declaration-and-entry" | "regular-bid-entry"
+  ): Promise<void> {
+    try {
+      await updateGameRound(gameId, {
+        inProgressRound: round,
+        currentPhase: phase,
+        ...(phase === "bidding" && biddingPhase && { biddingPhase }),
+      });
+    } catch (error) {
+      reportSaveError(`Failed to auto-save ${phase}:`, error);
+    }
+  }
 
   // Debounced auto-save for blind bids, which change with every keystroke
   const debouncedSaveRef = useRef(debounce(saveRound, AUTO_SAVE_DEBOUNCE_MS));
@@ -286,7 +304,7 @@ export default function GamePlayPage({
         inProgressRound: currentRound,
         currentPhase: "bidding",
         biddingPhase: phase,
-      }).catch(err => console.error("Failed to save bidding phase:", err));
+      }).catch((err) => reportSaveError("Failed to save bidding phase:", err));
     }
   }
 
@@ -326,7 +344,7 @@ export default function GamePlayPage({
         currentPhase: "results",
       });
     } catch (error) {
-      console.error("Error saving bidding phase:", error);
+      reportSaveError("Error saving bidding phase:", error);
     } finally {
       setIsSaving(false);
     }
@@ -436,7 +454,7 @@ export default function GamePlayPage({
         }
       );
     } catch (error) {
-      console.error("Error saving completed round:", error);
+      reportSaveError("Error saving completed round:", error);
     } finally {
       setIsSaving(false);
     }
@@ -469,7 +487,7 @@ export default function GamePlayPage({
           })
       );
     } catch (error) {
-      console.error("Error starting next round:", error);
+      reportSaveError("Error starting next round:", error);
     } finally {
       setIsSaving(false);
     }
@@ -498,7 +516,7 @@ export default function GamePlayPage({
       }, NAVIGATION_DELAY_MS);
     } catch (error) {
       console.error("Error ending game:", error);
-      alert("Failed to end game. Please try again.");
+      setSaveError("Failed to end game. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -557,11 +575,49 @@ export default function GamePlayPage({
     setShowEditSetup(false);
   }
 
+  async function handleSaveFixedRound(fixedRound: Round) {
+    if (!gameId) return;
+
+    if (fixedRound.roundNumber === currentRound?.roundNumber) {
+      await updateInProgressRound(gameId, fixedRound, "results");
+      setCurrentRound(fixedRound);
+    } else {
+      const rounds = completedRounds.map((round) =>
+        round.roundNumber === fixedRound.roundNumber ? fixedRound : round
+      );
+      await updateGameRound(gameId, { rounds });
+      setCompletedRounds(rounds);
+    }
+    setRoundToFix(null);
+  }
+
+  function handleFixCompletedRound(roundNumber: number) {
+    setRoundToFix(
+      completedRounds.find((round) => round.roundNumber === roundNumber) ?? null
+    );
+  }
+
   const nextRoundNumber = completedRounds.length + 1;
 
   return (
     <div className="max-w-4xl mx-auto p-6">
       <Header onShareClick={() => setShowShareModal(true)} />
+
+      {/* Changes still waiting to be saved are lost if the page is closed */}
+      {hasUnsavedChanges ? (
+        <Toast
+          message="Not saved yet, reconnecting. Keep this page open."
+          testId="game-unsaved"
+        />
+      ) : (
+        saveError && (
+          <Toast
+            message={saveError}
+            testId="game-save-error"
+            onClose={() => setSaveError("")}
+          />
+        )
+      )}
 
       {/* Auto-save indicator */}
       {isSaving && (
@@ -654,10 +710,23 @@ export default function GamePlayPage({
             onUpdate={handleUpdateResult}
             onBatchUpdate={handleBatchUpdateResults}
           />
-          <div className="mb-6 p-5 bg-felt-100 border-2 border-felt-400 rounded-xl text-base text-gray-700 font-semibold">
-            {currentRound.scores.every(hasResultRecorded)
-              ? "✅ All players marked! Click 'Complete Round' to continue."
-              : "⏳ Mark all players to continue."}
+          <div className="mb-6">
+            <FixRoundButton
+              label="Fix a bid"
+              testId="results-fix-bid"
+              onClick={() => setRoundToFix(currentRound)}
+            />
+          </div>
+          <div className="mb-6">
+            {hasImpossibleResults(currentRound) ? (
+              <ImpossibleResultsNote />
+            ) : (
+              <div className="p-5 bg-felt-100 border-2 border-felt-400 rounded-xl text-base text-gray-700 font-semibold">
+                {currentRound.scores.every(hasResultRecorded)
+                  ? "✅ All players marked! Click 'Complete Round' to continue."
+                  : "⏳ Mark all players to continue."}
+              </div>
+            )}
           </div>
           <button
             onClick={handleCompleteRound}
@@ -710,6 +779,7 @@ export default function GamePlayPage({
         <Totals
           rounds={completedRounds}
           showDeltas={currentPhase === "score-review"}
+          onFixRound={handleFixCompletedRound}
         />
       )}
 
@@ -750,6 +820,14 @@ export default function GamePlayPage({
           userId={user?.uid}
           onSave={saveSetupChanges}
           onCancel={() => setShowEditSetup(false)}
+        />
+      )}
+
+      {roundToFix && (
+        <FixRoundDialog
+          round={roundToFix}
+          onSave={handleSaveFixedRound}
+          onCancel={() => setRoundToFix(null)}
         />
       )}
 
