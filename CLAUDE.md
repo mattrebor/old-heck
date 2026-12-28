@@ -105,13 +105,15 @@ The scoring formula is defined in `src/scoring.ts`:
 
 ```typescript
 // Regular bid
-met ? (bid × bid) + 10 : -(bid × bid)
+met ? (bid × bid) + 10 : -((bid × bid) + 10)
 
 // Blind bid (2x multiplier)
-met ? 2 × ((bid × bid) + 10) : 2 × -(bid × bid)
+met ? 2 × ((bid × bid) + 10) : -2 × ((bid × bid) + 10)
 ```
 
-**Edge case**: Bid of 0 met = +10 points, bid of 0 missed = 0 points
+**Edge case**: Bid of 0 met = +10 points, bid of 0 missed = -10 points
+
+Scores are saved with each result. `FixRoundDialog` corrects bids and results through `fixPlayerScore`, which only scores the changed player again.
 
 ### Debounced Auto-Save Pattern
 
