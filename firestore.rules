@@ -71,8 +71,12 @@ service cloud.firestore {
 
     // Games collection rules
     match /games/{gameId} {
-      // Anyone can read games (for view-only links)
-      allow read: if true;
+      // Anyone with a link can read that game (for view-only links)
+      allow get: if true;
+
+      // Only owners can list games, and only their own. Otherwise anyone could
+      // find every game without a link
+      allow list: if isSignedIn() && resource.data.createdBy.uid == request.auth.uid;
 
       // Only authenticated users can create games
       // Must set correct createdBy fields

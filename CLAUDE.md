@@ -133,7 +133,8 @@ Without a connection, Firestore keeps writes and retries them, so `updateGameRou
 
 - **Google OAuth** via Firebase Auth
 - **Firestore Rules**:
-  - Anyone can READ games (enables view-only links)
+  - Anyone can GET a game by ID (enables view-only links)
+  - Users can only LIST their own games: queries need `where("createdBy.uid", "==", uid)`
   - Only authenticated users can CREATE games
   - Only game owner can UPDATE/DELETE their games
   - `createdBy`, `setup`, and `createdAt` are immutable
