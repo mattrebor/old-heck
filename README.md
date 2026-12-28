@@ -53,7 +53,7 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 - Simple "Made it" or "Missed it" selection for each player
 - **Auto-save**: Results save as soon as you tap them
 - **Fix a bid**: Correct a bid that was entered wrong before completing the round
-- **Impossible results**: A note appears when everyone is marked as made, because the bids never add up to the tricks
+- **Impossible results**: The round can't be completed while everyone is marked as made, because the bids never add up to the tricks
 - Manual completion required - click "Complete Round" button to proceed
 
 **Score Review Phase** (After Round 2+)

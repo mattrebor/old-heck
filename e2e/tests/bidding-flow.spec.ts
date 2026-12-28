@@ -90,7 +90,7 @@ test.describe('Bidding Flow', () => {
     await gamePage.setRegularBid(1, 0);  // Total = 0, doesn't equal 1
     await gamePage.completeRegularBidding();
     await gamePage.markPlayerMade(0);
-    await gamePage.markPlayerMade(1);
+    await gamePage.markPlayerMissed(1);
     await gamePage.completeRound();
     await gamePage.startNextRound();
 

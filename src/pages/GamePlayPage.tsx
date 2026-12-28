@@ -410,7 +410,7 @@ export default function GamePlayPage({
 
     // Safety check - should never happen since button is disabled
     const allPlayersMarked = currentRound.scores.every(hasResultRecorded);
-    if (!allPlayersMarked) {
+    if (!allPlayersMarked || hasImpossibleResults(currentRound)) {
       return; // Silently ignore if called when not ready
     }
 
@@ -730,7 +730,10 @@ export default function GamePlayPage({
           </div>
           <button
             onClick={handleCompleteRound}
-            disabled={!currentRound.scores.every(hasResultRecorded)}
+            disabled={
+              !currentRound.scores.every(hasResultRecorded) ||
+              hasImpossibleResults(currentRound)
+            }
             data-testid="game-complete-round-button"
             className="mb-6 bg-gradient-to-r from-success-500 to-success-600 text-white px-8 py-4 rounded-xl text-lg font-bold hover:shadow-card-hover hover:scale-105 disabled:from-gray-400 disabled:to-gray-400 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all w-full"
           >

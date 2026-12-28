@@ -24,6 +24,7 @@ test('should fix bids and results after they were entered', async ({ page, brows
   // Everyone can't have made it
   await page.getByTestId('results-set-all-made').click();
   await expect(impossible).toBeVisible();
+  await expect(gamePage.completeRoundButton).toBeDisabled();
   await gamePage.markPlayerMissed(1);
   await expect(impossible).toHaveCount(0);
 
@@ -48,8 +49,9 @@ test('should fix bids and results after they were entered', async ({ page, brows
   // (its scores are still open from the review)
   await gamePage.startNextRound();
   await page.getByTestId('totals-fix-round-mobile-1').click();
-  await page.getByTestId('fix-missed-0').click();
   await page.getByTestId('fix-made-1').click();
+  await expect(save).toBeDisabled(); // Everyone made it again
+  await page.getByTestId('fix-missed-0').click();
   await page.getByTestId('fix-blind-1').check();
   await save.click();
   await expect(save).toHaveCount(0);

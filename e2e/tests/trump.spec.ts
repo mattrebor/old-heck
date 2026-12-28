@@ -70,7 +70,7 @@ test.describe('Trump', () => {
     await page.reload();
     await expect(page.getByTestId('trump-name')).toHaveText('Hearts');
     await expect(page.getByTestId('trump-status')).toHaveText('Trump played');
-    await gamePage.markPlayerMade(1);
+    await gamePage.markPlayerMissed(1);
     await gamePage.completeRound();
     await expect(page.getByTestId('trump-bar')).toHaveCount(0);
 
