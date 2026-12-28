@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { GameSetup } from "../types";
+import { describeScoring } from "../scoring";
 
 interface GameInfoHeaderProps {
   setup: GameSetup;
@@ -36,6 +37,10 @@ export default function GameInfoHeader({
           <span className="text-gray-800">
             {completedRounds}/{setup.maxRounds}
           </span>
+        </div>
+        <div data-testid="view-scoring">
+          <strong className="text-bid-700">Bid 3:</strong>{" "}
+          <span className="text-gray-800">{describeScoring(3, setup.scoring)}</span>
         </div>
       </div>
       <div className="border-t border-bid-300 pt-2">

@@ -30,7 +30,7 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 - **Latecomers and Seat Changes**: Tap + between two seats to add someone there, tap two players to swap them, or drag a player to another seat
 - **First Player Selection**: Tap a player to have them start round 1 (rotates each round). They still start if seats change
 - **Player Avatars**: Each player gets a unique colored avatar with initials for easy identification
-- **Editable Setup**: Change players, seats, decks and first bidder in the same way before any bids are entered
+- **Editable Setup**: Change players, seats, decks, scoring and first bidder in the same way before any bids are entered
 - **Responsive Design**: Optimized for both desktop and mobile devices
 
 ### Game Flow with Score Review
@@ -64,12 +64,10 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 - **Note**: Round 1 auto-starts round 2 without review (no previous scores to compare)
 
 ### Scoring System
-- **Regular Bids**:
-  - Made bid: `(bid × bid) + 10` points
-  - Missed bid: `-((bid × bid) + 10)` points
-- **Blind Bids** (2x multiplier):
-  - Made bid: `2 × ((bid × bid) + 10)` points
-  - Missed bid: `-2 × ((bid × bid) + 10)` points
+- **Made bid**: `(bid × bid) + 10` points, or `bid + 10`
+- **Missed bid**: lose the same points, lose them without the 10, or score 0
+- **Chosen per game**: Tap **Change** next to Scoring when setting up. The first of each is the default, and a rematch keeps your choice
+- **Blind bids** count double, made or missed
 - **Fix Past Rounds**: Open a round in the score breakdown and tap **Fix a bid or result**. Scores and rankings update everywhere
 - **Running Totals**: Expandable score breakdown by round with player rankings
 - **Player Rankings**: Shows rank (#1, #2, etc.) based on total score; ties handled correctly
@@ -249,7 +247,7 @@ Workflows are in `.github/workflows/`. Ensure you have:
 2. Set the number of decks (default: 1)
 3. Add or edit player names (minimum 2)
 4. Choose which player starts first (rotates each round)
-5. Player avatars update automatically as you type
+5. Change the scoring if your group plays different rules
 6. Click "🎮 Start Game"
 7. Game is created and saved to the cloud instantly
 
@@ -448,7 +446,8 @@ src/
 │   │   ├── SeatingEditor.tsx # Who plays, where they sit and who starts
 │   │   ├── PlayerPicker.tsx  # Past players as buttons, and typed names
 │   │   ├── SeatRow.tsx       # One seat in the list
-│   │   └── SeatActions.tsx   # Starts first / Rename / Remove bar
+│   │   ├── SeatActions.tsx   # Starts first / Rename / Remove bar
+│   │   └── ScoringPicker.tsx # Points for made and missed bids
 │   ├── Toast.tsx        # Message about a problem, such as a failed save
 │   ├── EditSetupDialog.tsx # Edit setup before the first bid
 │   ├── Header.tsx       # Navigation with auth controls
@@ -525,27 +524,18 @@ Old Heck (Oh Hell) is a trick-taking card game where:
 ### Scoring
 Points are based on whether you made your bid, not how many tricks you took:
 
-**Regular Bids:**
-- **Made bid** (took exactly what you bid): `(bid × bid) + 10` points
-- **Missed bid** (took any other number): `-((bid × bid) + 10)` points
+| Made it | Bid 0 | Bid 3 | Blind bid 3 |
+|---|---|---|---|
+| `(bid × bid) + 10` (default) | +10 | +19 | +38 |
+| `bid + 10` | +10 | +13 | +26 |
 
-**Blind Bids (2x Multiplier):**
-- **Made bid**: `2 × ((bid × bid) + 10)` points
-- **Missed bid**: `-2 × ((bid × bid) + 10)` points
+| Missed it | Bid 0 | Bid 3 | Blind bid 3 |
+|---|---|---|---|
+| Lose the same points (default) | −10 | −19 | −38 |
+| Lose them, but not the 10 | 0 | −9 | −18 |
+| Score 0 | 0 | 0 | 0 |
 
-**Examples:**
-
-Regular bid of 3 tricks:
-- Make it: `(3 × 3) + 10 = +19` points ✓
-- Miss it: `-((3 × 3) + 10) = -19` points ✗
-
-Blind bid of 3 tricks:
-- Make it: `2 × 19 = +38` points ✓✓
-- Miss it: `2 × (-19) = -38` points ✗✗
-
-Bid of 0 tricks (regular):
-- Make it: `(0 × 0) + 10 = +10` points ✓
-- Miss it: `-((0 × 0) + 10) = -10` points ✗
+The missed bids are shown for `(bid × bid) + 10`. The scoring can be changed until the first bid is entered.
 
 ### Game Length
 - Maximum rounds: `((52 × number of decks) − 1) ÷ number of players` (one card is reserved to flip for the trump suit each round)

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { calculateOldHeckScore } from './scoring';
+import { calculateOldHeckScore, describeScoring } from './scoring';
+import type { Scoring } from './types';
 
 describe('calculateOldHeckScore', () => {
   describe('Regular bids (not blind)', () => {
@@ -80,5 +81,32 @@ describe('calculateOldHeckScore', () => {
       expect(calculateOldHeckScore(10, true, true)).toBe(220);
       expect(calculateOldHeckScore(10, false, true)).toBe(-220);
     });
+  });
+});
+
+describe('scoring choices', () => {
+  const cases: [Scoring['made'], Scoring['missed'], number[]][] = [
+    // Bid 3 made, bid 3 missed, bid 0 missed, blind bid 3 missed
+    ['squared', 'same', [19, -19, -10, -38]],
+    ['squared', 'without-ten', [19, -9, 0, -18]],
+    ['squared', 'zero', [19, 0, 0, 0]],
+    ['plain', 'same', [13, -13, -10, -26]],
+    ['plain', 'without-ten', [13, -3, 0, -6]],
+    ['plain', 'zero', [13, 0, 0, 0]],
+  ];
+
+  it.each(cases)('should score made "%s" and missed "%s"', (made, missed, expected) => {
+    const scoring = { made, missed };
+    expect([
+      calculateOldHeckScore(3, true, false, scoring),
+      calculateOldHeckScore(3, false, false, scoring),
+      calculateOldHeckScore(0, false, false, scoring),
+      calculateOldHeckScore(3, false, true, scoring),
+    ]).toEqual(expected);
+  });
+
+  it('should describe what a bid is worth', () => {
+    expect(describeScoring(3)).toBe('+19 / −19');
+    expect(describeScoring(3, { made: 'plain', missed: 'zero' })).toBe('+13 / 0');
   });
 });
