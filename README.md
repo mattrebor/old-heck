@@ -19,6 +19,7 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 - **TV View**: Big-screen, display-only scoreboard for a laptop connected to a TV, readable from about 10 feet
 - **Real-Time Change Animations**: Spectators see visual pulse effects when bids/results are entered or phase changes
 - **End Game Early**: Option to finish games prematurely if needed
+- **Connection Warnings**: The play page says when changes aren't saved yet, and the TV shows "Offline" when it may be out of date
 - **Resume Anytime**: Refresh the page at any point and resume exactly where you left off
 - **Quick Rematch**: "New Game with Same Settings" button pre-fills setup page for fast game creation
 - **Auto-Scroll**: Page automatically scrolls to top when transitioning between game phases
@@ -441,6 +442,7 @@ src/
 │   │   ├── PlayerPicker.tsx  # Past players as buttons, and typed names
 │   │   ├── SeatRow.tsx       # One seat in the list
 │   │   └── SeatActions.tsx   # Starts first / Rename / Remove bar
+│   ├── Toast.tsx        # Message about a problem, such as a failed save
 │   ├── EditSetupDialog.tsx # Edit setup before the first bid
 │   ├── Header.tsx       # Navigation with auth controls
 │   ├── BidCollector.tsx # Bidding phase orchestrator (52% smaller via composition)
