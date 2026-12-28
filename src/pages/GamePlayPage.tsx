@@ -5,6 +5,7 @@ import {
   db,
   loadGame,
   updateGameRound,
+  updateInProgressRound,
   markGameComplete,
   generateShareToken,
   claimShareToken,
@@ -17,6 +18,7 @@ import { calculateOldHeckScore } from "../scoring";
 import { useGameConnection } from "../hooks/useGameConnection";
 import { debounce } from "../utils/debounce";
 import { createRound } from "../utils/rounds";
+import { hasImpossibleResults } from "../utils/roundFixes";
 import { commitPhaseTransition } from "../utils/gameTransitions";
 import { navigateToNewGameWithSetup } from "../utils/navigation";
 import Header from "../components/Header";
@@ -24,6 +26,9 @@ import GameErrorState from "../components/GameErrorState";
 import EditSetupDialog from "../components/EditSetupDialog";
 import BidCollector from "../components/BidCollector";
 import RoundEditor from "../components/RoundEditor";
+import FixRoundButton from "../components/results/FixRoundButton";
+import FixRoundDialog from "../components/results/FixRoundDialog";
+import ImpossibleResultsNote from "../components/results/ImpossibleResultsNote";
 import TrumpBar from "../components/trump/TrumpBar";
 import Totals from "../components/Totals";
 import ShareModal from "../components/ShareModal";
@@ -69,6 +74,7 @@ export default function GamePlayPage({
   const [playersExpanded, setPlayersExpanded] = useState(false);
   const [showEndGameDialog, setShowEndGameDialog] = useState(false);
   const [showEditSetup, setShowEditSetup] = useState(false);
+  const [roundToFix, setRoundToFix] = useState<Round | null>(null);
   const [saveError, setSaveError] = useState("");
   const { hasUnsavedChanges } = useGameConnection(gameId);
 
@@ -569,6 +575,28 @@ export default function GamePlayPage({
     setShowEditSetup(false);
   }
 
+  async function handleSaveFixedRound(fixedRound: Round) {
+    if (!gameId) return;
+
+    if (fixedRound.roundNumber === currentRound?.roundNumber) {
+      await updateInProgressRound(gameId, fixedRound, "results");
+      setCurrentRound(fixedRound);
+    } else {
+      const rounds = completedRounds.map((round) =>
+        round.roundNumber === fixedRound.roundNumber ? fixedRound : round
+      );
+      await updateGameRound(gameId, { rounds });
+      setCompletedRounds(rounds);
+    }
+    setRoundToFix(null);
+  }
+
+  function handleFixCompletedRound(roundNumber: number) {
+    setRoundToFix(
+      completedRounds.find((round) => round.roundNumber === roundNumber) ?? null
+    );
+  }
+
   const nextRoundNumber = completedRounds.length + 1;
 
   return (
@@ -682,10 +710,23 @@ export default function GamePlayPage({
             onUpdate={handleUpdateResult}
             onBatchUpdate={handleBatchUpdateResults}
           />
-          <div className="mb-6 p-5 bg-felt-100 border-2 border-felt-400 rounded-xl text-base text-gray-700 font-semibold">
-            {currentRound.scores.every(hasResultRecorded)
-              ? "✅ All players marked! Click 'Complete Round' to continue."
-              : "⏳ Mark all players to continue."}
+          <div className="mb-6">
+            <FixRoundButton
+              label="Fix a bid"
+              testId="results-fix-bid"
+              onClick={() => setRoundToFix(currentRound)}
+            />
+          </div>
+          <div className="mb-6">
+            {hasImpossibleResults(currentRound) ? (
+              <ImpossibleResultsNote />
+            ) : (
+              <div className="p-5 bg-felt-100 border-2 border-felt-400 rounded-xl text-base text-gray-700 font-semibold">
+                {currentRound.scores.every(hasResultRecorded)
+                  ? "✅ All players marked! Click 'Complete Round' to continue."
+                  : "⏳ Mark all players to continue."}
+              </div>
+            )}
           </div>
           <button
             onClick={handleCompleteRound}
@@ -738,6 +779,7 @@ export default function GamePlayPage({
         <Totals
           rounds={completedRounds}
           showDeltas={currentPhase === "score-review"}
+          onFixRound={handleFixCompletedRound}
         />
       )}
 
@@ -778,6 +820,14 @@ export default function GamePlayPage({
           userId={user?.uid}
           onSave={saveSetupChanges}
           onCancel={() => setShowEditSetup(false)}
+        />
+      )}
+
+      {roundToFix && (
+        <FixRoundDialog
+          round={roundToFix}
+          onSave={handleSaveFixedRound}
+          onCancel={() => setRoundToFix(null)}
         />
       )}
 
