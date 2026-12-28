@@ -127,6 +127,8 @@ const debouncedSaveRef = useRef(
 
 Phase transitions save immediately (not debounced) for reliability.
 
+Without a connection, Firestore keeps writes and retries them, so `updateGameRound()` neither fails nor finishes. `useGameConnection` notices this after 3 seconds: the play page shows "Not saved yet" and the TV shows "Offline". Writes that do fail show a `Toast` through `reportSaveError`.
+
 ### Authentication & Security
 
 - **Google OAuth** via Firebase Auth
