@@ -42,8 +42,8 @@ export default function TvStage({
   completedRounds: Round[];
   currentRound: Round | null;
 }) {
-  const { isCompact, isPortrait, showScores } = useContext(TvShellContext);
-  // A game that was over when the page opened doesn't get the fanfare
+  const { isCompact, isPortrait, showScores, replayCount } = useContext(TvShellContext);
+  // A game that was over when the page opened only gets the fanfare from Replay
   const [wasOverAtOpen] = useState(gameStatus === "completed");
   const names = getDisplayNames(setup.players);
   const standings = calculateStandings(completedRounds, setup.players.length);
@@ -63,9 +63,10 @@ export default function TvStage({
   if (scene === "final") {
     return completedRounds.length > 0 ? (
       <TvFinalScene
+        key={replayCount}
         standings={standings}
         names={names}
-        hasJustEnded={!wasOverAtOpen}
+        shouldPlay={!wasOverAtOpen || replayCount > 0}
       />
     ) : (
       <TvMessage message="Game over" />

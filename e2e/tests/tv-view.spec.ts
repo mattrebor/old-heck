@@ -216,7 +216,10 @@ test.describe('TV view', () => {
       const play = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = async function () {
         await play.call(this);
-        if (!this.muted && this.src.includes('fanfare')) played.push(this.src);
+        if (!this.muted && this.src.includes('fanfare')) {
+          played.push(this.src);
+          Object.assign(window, { last: this });
+        }
       };
     });
     const countPlayed = () =>
@@ -242,6 +245,15 @@ test.describe('TV view', () => {
     await page.reload();
     await expect(winner).toHaveCSS('opacity', '1', { timeout: 4000 });
     expect(await countPlayed()).toBe(0);
+
+    await page.mouse.move(800, 500);
+    await page.getByTestId('tv-replay-button').click();
+    await expect(winner).toHaveCSS('opacity', '0');
+    await expect(winner).toHaveCSS('opacity', '1', { timeout: 10000 });
+    expect(await countPlayed()).toBe(1);
+    expect(
+      await page.evaluate(() => (window as unknown as { last: HTMLAudioElement }).last.paused)
+    ).toBe(false);
   });
 
   test('should still reveal the winner when sound is blocked', async ({ page }) => {

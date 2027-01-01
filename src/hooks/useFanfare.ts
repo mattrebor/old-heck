@@ -46,10 +46,16 @@ export function useFanfare(): {
     async function handlePress() {
       const audio = audioRef.current;
       if (!audio) return;
+      // The press was on Replay, which has started it out loud already
+      if (!audio.paused) {
+        setIsBlocked(false);
+        return;
+      }
       audio.muted = true;
       try {
         await audio.play();
-        audio.pause();
+        // Out loud means playFanfare has taken over since
+        if (audio.muted) audio.pause();
         setIsBlocked(false);
       } catch {
         // Not a press the browser accepts, so wait for the next one

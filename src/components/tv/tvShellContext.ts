@@ -14,6 +14,8 @@ export type TvShellState = {
   /** Resolves to whether the winner fanfare is now playing out loud */
   playFanfare: () => Promise<boolean>;
   stopFanfare: () => void;
+  /** How often Replay was pressed on the game over screen */
+  replayCount: number;
 };
 
 export const TvShellContext = createContext<TvShellState>({
@@ -24,4 +26,5 @@ export const TvShellContext = createContext<TvShellState>({
   showScores: true,
   playFanfare: () => Promise.resolve(false),
   stopFanfare: () => {},
+  replayCount: 0,
 });

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useFanfare } from "../../hooks/useFanfare";
 import { useFullscreen } from "../../hooks/useFullscreen";
@@ -20,6 +21,7 @@ export default function TvShell({
   isOffline,
   canToggleScores,
   isGameActive,
+  canReplay,
   children,
 }: {
   /** What is shown may be out of date */
@@ -27,6 +29,8 @@ export default function TvShell({
   canToggleScores: boolean;
   /** The game is still being played, so the winner fanfare is yet to come */
   isGameActive: boolean;
+  /** The podium is there to be revealed again */
+  canReplay: boolean;
   children: ReactNode;
 }) {
   const { isFullscreen, toggleFullscreen } = useFullscreen();
@@ -38,6 +42,7 @@ export default function TvShell({
 
   const { isSoundOn, toggleSound, isBlocked, playFanfare, stopFanfare } =
     useFanfare();
+  const [replayCount, setReplayCount] = useState(0);
 
   const isCompact = isTouch || isPortrait;
   const hasExitButton = isCompact && isFullscreen;
@@ -63,6 +68,15 @@ export default function TvShell({
           testId="tv-scores-button"
         >
           {showScores ? "Hide scores" : "Show scores"}
+        </TvControlButton>
+      )}
+      {canReplay && (
+        <TvControlButton
+          {...buttonProps}
+          onClick={() => setReplayCount((count) => count + 1)}
+          testId="tv-replay-button"
+        >
+          Replay
         </TvControlButton>
       )}
       <TvSoundButton
@@ -94,6 +108,7 @@ export default function TvShell({
         showScores: showScores || !isCompact,
         playFanfare,
         stopFanfare,
+        replayCount,
       }}
     >
       <div

@@ -9,18 +9,23 @@ const sounds: FakeAudio[] = [];
 class FakeAudio {
   src: string;
   muted = false;
+  paused = true;
   currentTime = 5;
   preload = "";
-  pause = vi.fn();
+  pause = vi.fn(() => {
+    this.paused = true;
+  });
   constructor(src: string) {
     this.src = src;
     sounds.push(this);
   }
   play = vi.fn(() => {
     if (isStuck) return new Promise<void>(() => {});
-    return isAllowed
-      ? Promise.resolve()
-      : Promise.reject(new DOMException("Blocked", "NotAllowedError"));
+    if (isAllowed) {
+      this.paused = false;
+      return Promise.resolve();
+    }
+    return Promise.reject(new DOMException("Blocked", "NotAllowedError"));
   });
 }
 
@@ -71,6 +76,20 @@ describe("useFanfare", () => {
     expect(result.current.isBlocked).toBe(false);
     expect(getFanfare().muted).toBe(true); // The press itself makes no sound
     expect(await result.current.playFanfare()).toBe(true);
+    expect(getFanfare().muted).toBe(false);
+  });
+
+  it("should keep playing when the first press is the one that starts it", async () => {
+    isAllowed = false;
+    const result = await setup();
+    isAllowed = true;
+    await act(async () => {
+      const isPlaying = result.current.playFanfare();
+      document.body.click();
+      expect(await isPlaying).toBe(true);
+    });
+    expect(result.current.isBlocked).toBe(false);
+    expect(getFanfare().paused).toBe(false);
     expect(getFanfare().muted).toBe(false);
   });
 

@@ -33,6 +33,9 @@ export default function GameTvPage() {
       <TvShell
         isOffline={isOffline}
         isGameActive={isGameActive}
+        canReplay={
+          game.gameStatus === "completed" && game.completedRounds.length > 0
+        }
         canToggleScores={isInRound && game.completedRounds.length > 0}
       >
         {renderContent()}

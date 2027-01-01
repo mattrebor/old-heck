@@ -101,7 +101,7 @@ Each `Round` has optional `trump` (`Suit | "none"`) and `isTrumpPlayed` (someone
 
 ### Winner Fanfare
 
-`useFanfare` (in `TvShell`) owns the sound and gets past the browser's block on sound; `useWinnerReveal` plays it once when a game ends while the TV page is open. If you replace `src/assets/fanfare.mp3`, update the times in `utils/fanfare.ts`. The tune is original on purpose: don't swap in a copyrighted one.
+`useFanfare` (in `TvShell`) owns the sound and gets past the browser's block on sound; `useWinnerReveal` plays it once when a game ends while the TV page is open, and again for each press of Replay. If you replace `src/assets/fanfare.mp3`, update the times in `utils/fanfare.ts`. The tune is original on purpose: don't swap in a copyrighted one.
 
 ### Scoring Logic
 

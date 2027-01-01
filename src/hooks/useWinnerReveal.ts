@@ -3,22 +3,22 @@ import { TvShellContext } from "../components/tv/tvShellContext";
 import { FANFARE_LENGTH_MS } from "../utils/fanfare";
 
 /**
- * Plays the fanfare once if the game has just ended
+ * Plays the fanfare once if the game has just ended or Replay was pressed
  * @returns "starting" until it is known whether there is sound, "music" while
  * it plays, and "quiet" after it or without it
  */
 export function useWinnerReveal(
-  hasJustEnded: boolean
+  shouldPlay: boolean
 ): "starting" | "music" | "quiet" {
   const { playFanfare, stopFanfare } = useContext(TvShellContext);
   const [reveal, setReveal] = useState<"starting" | "music" | "quiet">(
-    hasJustEnded ? "starting" : "quiet"
+    shouldPlay ? "starting" : "quiet"
   );
   // Turning sound off and on gives a new function, which must not play it again
   const playRef = useRef(playFanfare);
 
   useEffect(() => {
-    if (!hasJustEnded) return;
+    if (!shouldPlay) return;
     let isCurrent = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -32,7 +32,7 @@ export function useWinnerReveal(
       clearTimeout(timer);
       stopFanfare();
     };
-  }, [hasJustEnded, stopFanfare]);
+  }, [shouldPlay, stopFanfare]);
 
   return reveal;
 }
