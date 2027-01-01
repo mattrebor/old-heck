@@ -14,7 +14,7 @@ import { useAuth } from "../contexts/AuthContext";
 import type { Game } from "../types";
 import type { GameSetup, Round } from "../types";
 import { hasResultRecorded } from "../types";
-import { calculateOldHeckScore } from "../scoring";
+import { calculateOldHeckScore, describeScoring } from "../scoring";
 import { useGameConnection } from "../hooks/useGameConnection";
 import { debounce } from "../utils/debounce";
 import { createRound } from "../utils/rounds";
@@ -356,7 +356,7 @@ export default function GamePlayPage({
     const updatedScores = currentRound.scores.map((ps, i) => {
       if (i === playerIndex) {
         // Calculate score based on whether they made their bid
-        const score = calculateOldHeckScore(ps.bid, madeBid, ps.blindBid);
+        const score = calculateOldHeckScore(ps.bid, madeBid, ps.blindBid, setup?.scoring);
         return { ...ps, met: madeBid, score };
       }
       return ps;
@@ -376,7 +376,7 @@ export default function GamePlayPage({
     const updatedScores = currentRound.scores.map((ps, i) => {
       const update = updates.find(u => u.playerIndex === i);
       if (update) {
-        const score = calculateOldHeckScore(ps.bid, update.madeBid, ps.blindBid);
+        const score = calculateOldHeckScore(ps.bid, update.madeBid, ps.blindBid, setup?.scoring);
         return { ...ps, met: update.madeBid, score };
       }
       return ps;
@@ -640,6 +640,10 @@ export default function GamePlayPage({
                 {completedRounds.length}/{setup.maxRounds}
               </span>
             </div>
+            <div data-testid="game-scoring">
+              <strong className="text-bid-700">Bid 3:</strong>{" "}
+              <span className="text-gray-800">{describeScoring(3, setup.scoring)}</span>
+            </div>
           </div>
           <div className="flex gap-3">
             {canEditSetup && (
@@ -829,6 +833,7 @@ export default function GamePlayPage({
       {roundToFix && (
         <FixRoundDialog
           round={roundToFix}
+          scoring={setup.scoring}
           onSave={handleSaveFixedRound}
           onCancel={() => setRoundToFix(null)}
         />

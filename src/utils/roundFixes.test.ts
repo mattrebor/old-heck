@@ -33,6 +33,13 @@ describe("fixPlayerScore", () => {
     expect(fixPlayerScore(round, 0, { blindBid: true }).scores[0].score).toBe(22);
   });
 
+  it("should use the game's own scoring", () => {
+    const round = createTestRound([[1, true, 11], [3, true, 13]]);
+    const scoring = { made: "plain", missed: "without-ten" } as const;
+    expect(fixPlayerScore(round, 1, { bid: 2 }, scoring).scores[1].score).toBe(12);
+    expect(fixPlayerScore(round, 1, { met: false }, scoring).scores[1].score).toBe(-3);
+  });
+
   it("should not score a player without a result yet", () => {
     const round = createTestRound([[1, null, 0], [1, null, 0]]);
     expect(fixPlayerScore(round, 0, { bid: 2 }).scores[0]).toMatchObject({

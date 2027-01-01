@@ -138,6 +138,7 @@ export default function MyGamesPage() {
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div
                     onClick={() => navigate(targetPath)}
+                    data-testid={`my-game-${game.id}`}
                     className="flex-1 cursor-pointer"
                   >
                     <div className="flex items-center gap-2 mb-2">

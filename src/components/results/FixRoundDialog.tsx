@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Round } from "../../types";
+import type { Round, Scoring } from "../../types";
 import { calculateBiddingValidation } from "../../utils/bidding";
 import { fixPlayerScore, hasImpossibleResults } from "../../utils/roundFixes";
 import FixPlayerRow from "./FixPlayerRow";
@@ -11,10 +11,12 @@ import ImpossibleResultsNote from "./ImpossibleResultsNote";
  */
 export default function FixRoundDialog({
   round,
+  scoring,
   onSave,
   onCancel,
 }: {
   round: Round;
+  scoring?: Scoring;
   onSave: (round: Round) => Promise<void>;
   onCancel: () => void;
 }) {
@@ -54,7 +56,7 @@ export default function FixRoundDialog({
               player={player}
               index={i}
               maxBid={round.roundNumber}
-              onChange={(changes) => setDraft(fixPlayerScore(draft, i, changes))}
+              onChange={(changes) => setDraft(fixPlayerScore(draft, i, changes, scoring))}
             />
           ))}
         </ul>

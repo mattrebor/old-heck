@@ -104,14 +104,13 @@ Each `Round` has optional `trump` (`Suit | "none"`) and `isTrumpPlayed` (someone
 The scoring formula is defined in `src/scoring.ts`:
 
 ```typescript
-// Regular bid
-met ? (bid × bid) + 10 : -((bid × bid) + 10)
-
-// Blind bid (2x multiplier)
-met ? 2 × ((bid × bid) + 10) : -2 × ((bid × bid) + 10)
+bidPart = setup.scoring.made === "squared" ? bid × bid : bid
+made   = bidPart + 10
+missed = -(bidPart + 10) | -bidPart | 0   // "same" | "without-ten" | "zero"
+// Blind bids double either one
 ```
 
-**Edge case**: Bid of 0 met = +10 points, bid of 0 missed = -10 points
+`setup.scoring` is chosen in `ScoringPicker` and missing in older games, which use `DEFAULT_SCORING` ("squared", "same"). Don't change that default: it would change how older games score.
 
 Scores are saved with each result. `FixRoundDialog` corrects bids and results through `fixPlayerScore`, which only scores the changed player again.
 
@@ -133,7 +132,8 @@ Without a connection, Firestore keeps writes and retries them, so `updateGameRou
 
 - **Google OAuth** via Firebase Auth
 - **Firestore Rules**:
-  - Anyone can READ games (enables view-only links)
+  - Anyone can GET a game by ID (enables view-only links)
+  - Users can only LIST their own games: queries need `where("createdBy.uid", "==", uid)`
   - Only authenticated users can CREATE games
   - Only game owner can UPDATE/DELETE their games
   - `createdBy`, `setup`, and `createdAt` are immutable
