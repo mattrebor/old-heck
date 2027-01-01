@@ -11,6 +11,9 @@ export type TvShellState = {
   hasExitButton: boolean;
   /** Whether rounds show the small leaderboard */
   showScores: boolean;
+  /** Resolves to whether the winner fanfare is now playing out loud */
+  playFanfare: () => Promise<boolean>;
+  stopFanfare: () => void;
 };
 
 export const TvShellContext = createContext<TvShellState>({
@@ -19,4 +22,6 @@ export const TvShellContext = createContext<TvShellState>({
   isPortrait: false,
   hasExitButton: false,
   showScores: true,
+  playFanfare: () => Promise.resolve(false),
+  stopFanfare: () => {},
 });

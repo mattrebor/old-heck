@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
+import { useFanfare } from "../../hooks/useFanfare";
 import { useFullscreen } from "../../hooks/useFullscreen";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { usePointerActivity } from "../../hooks/usePointerActivity";
 import { useStoredFlag } from "../../hooks/useStoredFlag";
 import TvControlButton from "./TvControlButton";
+import TvSoundButton from "./TvSoundButton";
 import { TvShellContext } from "./tvShellContext";
 
 const SHOW_SCORES_KEY = "tv-show-scores";
@@ -17,11 +19,14 @@ const SHOW_SCORES_KEY = "tv-show-scores";
 export default function TvShell({
   isOffline,
   canToggleScores,
+  isGameActive,
   children,
 }: {
   /** What is shown may be out of date */
   isOffline: boolean;
   canToggleScores: boolean;
+  /** The game is still being played, so the winner fanfare is yet to come */
+  isGameActive: boolean;
   children: ReactNode;
 }) {
   const { isFullscreen, toggleFullscreen } = useFullscreen();
@@ -30,6 +35,9 @@ export default function TvShell({
   const isPortrait = useMediaQuery("(orientation: portrait)");
   const isHomeScreenApp = useMediaQuery("(display-mode: standalone)");
   const [showScores, toggleScores] = useStoredFlag(SHOW_SCORES_KEY);
+
+  const { isSoundOn, toggleSound, isBlocked, playFanfare, stopFanfare } =
+    useFanfare();
 
   const isCompact = isTouch || isPortrait;
   const hasExitButton = isCompact && isFullscreen;
@@ -57,6 +65,12 @@ export default function TvShell({
           {showScores ? "Hide scores" : "Show scores"}
         </TvControlButton>
       )}
+      <TvSoundButton
+        {...buttonProps}
+        isSoundOn={isSoundOn}
+        needsPress={isGameActive && isSoundOn && isBlocked}
+        onToggle={toggleSound}
+      />
       {canFullscreen && (
         <TvControlButton
           {...buttonProps}
@@ -78,6 +92,8 @@ export default function TvShell({
         isPortrait,
         hasExitButton,
         showScores: showScores || !isCompact,
+        playFanfare,
+        stopFanfare,
       }}
     >
       <div

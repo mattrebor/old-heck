@@ -206,6 +206,58 @@ test.describe('TV view', () => {
     await expect(page.getByText('Blind bids?')).toBeVisible({ timeout: 2000 });
   });
 
+  test('should play the fanfare once when the game ends', async ({ page }) => {
+    test.setTimeout(60000);
+    const players = NAMES.slice(0, 4);
+    const gameId = 'tv-fanfare';
+    await page.addInitScript(() => {
+      const played: string[] = [];
+      Object.assign(window, { played });
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = async function () {
+        await play.call(this);
+        if (!this.muted && this.src.includes('fanfare')) played.push(this.src);
+      };
+    });
+    const countPlayed = () =>
+      page.evaluate(() => (window as unknown as { played: string[] }).played.length);
+
+    await seedTvGame(gameId, buildTvGame('playing', players));
+    await page.goto(`/game/${gameId}/tv`);
+    await expect(page.getByTestId('tv-sound-button')).toHaveText('OK');
+    await page.mouse.click(900, 600);
+    await expect(page.getByTestId('tv-sound-button')).toHaveText('');
+    expect(await countPlayed()).toBe(0);
+
+    await seedTvGame(gameId, buildTvGame('final', players));
+    const winner = page.getByTestId('tv-winner');
+    await expect(winner).toHaveCSS('opacity', '0');
+    await expect(winner).toHaveCSS('opacity', '1', { timeout: 10000 });
+    expect(await countPlayed()).toBe(1);
+    // Without the fanfare the standings would be up by now
+    await page.waitForTimeout(3000);
+    await expect(winner).toBeVisible();
+    await expect(page.getByText('Final standings')).toBeVisible({ timeout: 15000 });
+
+    await page.reload();
+    await expect(winner).toHaveCSS('opacity', '1', { timeout: 4000 });
+    expect(await countPlayed()).toBe(0);
+  });
+
+  test('should still reveal the winner when sound is blocked', async ({ page }) => {
+    const players = NAMES.slice(0, 4);
+    // Playwright's own checks count as a press, so the browser wouldn't block it
+    await page.addInitScript(() => {
+      HTMLMediaElement.prototype.play = () =>
+        Promise.reject(new DOMException('Blocked', 'NotAllowedError'));
+    });
+    await seedTvGame('tv-blocked', buildTvGame('playing', players));
+    await page.goto('/game/tv-blocked/tv');
+    await expect(page.getByTestId('tv-sound-button')).toHaveText('OK');
+    await seedTvGame('tv-blocked', buildTvGame('final', players));
+    await expect(page.getByTestId('tv-winner')).toHaveCSS('opacity', '1', { timeout: 5000 });
+  });
+
   test('should open from the share dialog and go full screen', async ({ page, context }) => {
     test.setTimeout(60000);
     const setupPage = new GameSetupPage(page);

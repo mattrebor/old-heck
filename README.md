@@ -340,7 +340,8 @@ The app provides a seamless flow with automatic progression between phases:
   - **Playing**: who starts and everyone's bid, turning green or red as results are entered
   - **Trump** stays on screen while bidding and playing, with **Played** once the first trump is played. The first trump played fills the screen for a moment
   - **Between rounds**: full standings with points gained and places moved, rows sliding to their new places, and a crown for a new leader, until the next round starts
-  - **Game over**: the podium, alternating with the final standings
+  - **Game over**: a brass fanfare introduces 3rd place, 2nd place and then the winner, followed by the podium alternating with the final standings
+- The fanfare plays once, on TV view pages that are open when the game ends. Browsers block sound until someone presses something on the page, so press **Full screen** (or anything else) after opening it; a gold speaker button in the top bar asks for it until then. Without sound, the podium still appears. Use the speaker button to turn it off on that device
 - A small top 3 / bottom 3 leaderboard shows during rounds with up to 16 players (bottom 3 needs at least 8)
 - **On an iPad** (or any touch screen, or in portrait) the same link shows fewer things, much bigger:
   - Rounds leave out the leaderboard and the row of everyone's bids. Tap the screen, then **Show scores** to add the leaderboard; the iPad remembers your choice
@@ -462,10 +463,12 @@ src/
 │   ├── GameTvPage.tsx       # TV view (display only)
 │   ├── MyGamesPage.tsx      # User's game list
 │   └── GameHistoryPage.tsx  # Legacy (deprecated)
+├── assets/              # Winner fanfare: an original tune, played with CC0 recordings from VSCO 2 Community Edition
 ├── contexts/            # React Context providers
 │   └── AuthContext.tsx  # Authentication state
 ├── utils/               # Utility functions
 │   ├── rounds.ts        # Round calculations
+│   ├── fanfare.ts       # When the winner fanfare introduces each place
 │   ├── roundFixes.ts    # Corrects bids and results, finds impossible ones
 │   ├── seating.ts       # Add, remove, move and swap players
 │   ├── frequentPlayers.ts # Orders past players by games played
