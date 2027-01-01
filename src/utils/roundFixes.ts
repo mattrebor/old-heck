@@ -1,4 +1,4 @@
-import type { PlayerScore, Round } from "../types";
+import type { PlayerScore, Round, Scoring } from "../types";
 import { calculateOldHeckScore } from "../scoring";
 
 /**
@@ -8,12 +8,14 @@ import { calculateOldHeckScore } from "../scoring";
  * @param round - The round to fix
  * @param playerIndex - Which player to change
  * @param changes - The corrected bid, blind bid or result
+ * @param scoring - The rules chosen for the game, if it has any saved
  * @returns A copy of the round with the change
  */
 export function fixPlayerScore(
   round: Round,
   playerIndex: number,
-  changes: Partial<Pick<PlayerScore, "bid" | "blindBid" | "met">>
+  changes: Partial<Pick<PlayerScore, "bid" | "blindBid" | "met">>,
+  scoring?: Scoring
 ): Round {
   const scores = round.scores.map((player, i) => {
     if (i !== playerIndex) return player;
@@ -21,7 +23,7 @@ export function fixPlayerScore(
     const score =
       fixed.met === null
         ? 0
-        : calculateOldHeckScore(fixed.bid, fixed.met, fixed.blindBid);
+        : calculateOldHeckScore(fixed.bid, fixed.met, fixed.blindBid, scoring);
     return { ...fixed, score };
   });
   return { ...round, scores };

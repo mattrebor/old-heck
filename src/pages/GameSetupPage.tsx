@@ -3,11 +3,13 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import Header from "../components/Header";
 import EmailPasswordSignIn from "../components/EmailPasswordSignIn";
+import ScoringPicker from "../components/setup/ScoringPicker";
 import SeatingEditor from "../components/setup/SeatingEditor";
 import { useFrequentPlayers } from "../hooks/useFrequentPlayers";
 import { calculateMaxRounds } from "../utils/rounds";
 import { createGame } from "../firebase";
-import type { GameSetup } from "../types";
+import { DEFAULT_SCORING } from "../scoring";
+import type { GameSetup, Scoring } from "../types";
 import type { Seating } from "../utils/seating";
 
 export default function GameSetupPage() {
@@ -23,6 +25,7 @@ export default function GameSetupPage() {
     players: prefillSetup?.players ?? [],
     firstPlayerIndex: prefillSetup?.firstPlayerIndex ?? 0,
   });
+  const [scoring, setScoring] = useState<Scoring>(prefillSetup?.scoring ?? DEFAULT_SCORING);
   const [error, setError] = useState("");
   const regulars = useFrequentPlayers(user?.uid);
 
@@ -36,6 +39,7 @@ export default function GameSetupPage() {
       decks: deckCount,
       maxRounds: calculateMaxRounds(deckCount, seating.players.length),
       ...seating,
+      scoring,
     };
 
     setError("");
@@ -168,6 +172,10 @@ export default function GameSetupPage() {
 
         <div className="mb-8">
           <SeatingEditor seating={seating} regulars={regulars} onChange={setSeating} />
+        </div>
+
+        <div className="mb-8">
+          <ScoringPicker scoring={scoring} onChange={setScoring} />
         </div>
 
         {error && (

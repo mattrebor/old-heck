@@ -1,12 +1,14 @@
 import { useState } from "react";
-import type { GameSetup } from "../types";
+import type { GameSetup, Scoring } from "../types";
 import type { Seating } from "../utils/seating";
 import { useFrequentPlayers } from "../hooks/useFrequentPlayers";
 import { calculateMaxRounds } from "../utils/rounds";
+import { DEFAULT_SCORING } from "../scoring";
+import ScoringPicker from "./setup/ScoringPicker";
 import SeatingEditor from "./setup/SeatingEditor";
 
 /**
- * Change the players, seats, starter and decks before the first bid
+ * Change the players, seats, starter, decks and scoring before the first bid
  */
 export default function EditSetupDialog({
   setup,
@@ -24,6 +26,7 @@ export default function EditSetupDialog({
     players: setup.players,
     firstPlayerIndex: setup.firstPlayerIndex || 0,
   });
+  const [scoring, setScoring] = useState<Scoring>(setup.scoring ?? DEFAULT_SCORING);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
   const regulars = useFrequentPlayers(userId);
@@ -38,6 +41,7 @@ export default function EditSetupDialog({
         decks,
         maxRounds: calculateMaxRounds(decks, seating.players.length),
         ...seating,
+        scoring,
       });
     } catch (saveError) {
       console.error("Error updating setup:", saveError);
@@ -73,6 +77,10 @@ export default function EditSetupDialog({
             className="w-full rounded-xl border-2 border-felt-500 bg-white px-4 py-3 text-lg font-semibold transition-all focus:border-gold-500 focus:outline-none focus:ring-4 focus:ring-gold-500/30"
           />
         </label>
+
+        <div className="mt-6">
+          <ScoringPicker scoring={scoring} onChange={setScoring} />
+        </div>
 
         {error && (
           <p role="alert" className="mt-4 text-base font-semibold text-red-700">

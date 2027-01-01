@@ -30,11 +30,20 @@ export type Round = {
   isTrumpPlayed?: boolean;
 };
 
+export type Scoring = {
+  /** "squared" is 10 + bid × bid, "plain" is 10 + bid */
+  made: "squared" | "plain";
+  /** Lose what a made bid is worth, lose it without the 10, or score nothing */
+  missed: "same" | "without-ten" | "zero";
+};
+
 export type GameSetup = {
   players: string[];
   decks: number;
   maxRounds: number;
   firstPlayerIndex: number;
+  /** Missing in older games, which use DEFAULT_SCORING */
+  scoring?: Scoring;
 };
 
 export type ShareToken = {
