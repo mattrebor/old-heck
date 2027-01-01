@@ -54,8 +54,7 @@ export default function TvStandingsScene({
       <TvStandingsList
         key={pageIndex}
         standings={pages[pageIndex]}
-        firstPosition={pageIndex * pages[0].length}
-        playerCount={standings.length}
+        allStandings={standings}
         names={names}
       />
     </TvLayout>

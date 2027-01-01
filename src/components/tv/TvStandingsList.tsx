@@ -1,9 +1,9 @@
 import { useContext, useLayoutEffect, useRef } from "react";
 import type { Standing } from "../../utils/ranking";
 import { prefersReducedMotion } from "../../utils/motion";
+import { getTopAndBottom } from "../../utils/topAndBottom";
 import {
   TV_LEADER_REVEAL_MS,
-  TV_MIN_PLAYERS_FOR_BOTTOM_THREE,
   getStandingsColumns,
 } from "../../utils/tvLayout";
 import TvStandingRow from "./TvStandingRow";
@@ -12,13 +12,19 @@ import { TvShellContext } from "./tvShellContext";
 const SLIDE_MS = 900;
 const SLIDE_DELAY_MS = TV_LEADER_REVEAL_MS - SLIDE_MS;
 
-function getHighlight(
-  position: number,
-  playerCount: number
-): "top" | "bottom" | null {
-  if (position < 3 && playerCount > 3) return "top";
-  const hasBottomThree = playerCount >= TV_MIN_PLAYERS_FOR_BOTTOM_THREE;
-  return hasBottomThree && position >= playerCount - 3 ? "bottom" : null;
+/**
+ * Same score, same highlight. Nobody stands out if the top is everyone.
+ */
+function getHighlights(
+  allStandings: Standing[]
+): Map<number, "top" | "bottom"> {
+  const { top, bottom } = getTopAndBottom(allStandings);
+  return new Map([
+    ...(top.length < allStandings.length ? top : []).map(
+      (s) => [s.playerIndex, "top"] as const
+    ),
+    ...bottom.map((s) => [s.playerIndex, "bottom"] as const),
+  ]);
 }
 
 /**
@@ -27,17 +33,17 @@ function getHighlight(
  */
 export default function TvStandingsList({
   standings,
-  firstPosition,
-  playerCount,
+  allStandings,
   names,
 }: {
   standings: Standing[];
-  firstPosition: number;
-  playerCount: number;
+  /** Every page together */
+  allStandings: Standing[];
   names: string[];
 }) {
   const { isCompact } = useContext(TvShellContext);
   const listRef = useRef<HTMLDivElement>(null);
+  const highlights = getHighlights(allStandings);
   const columns = isCompact ? 1 : getStandingsColumns(standings.length);
   const previousOrder = [...standings]
     .sort((a, b) => b.previousTotal - a.previousTotal)
@@ -82,12 +88,12 @@ export default function TvStandingsList({
         )}, minmax(0, 1fr))`,
       }}
     >
-      {standings.map((standing, i) => (
+      {standings.map((standing) => (
         <TvStandingRow
           key={standing.playerIndex}
           standing={standing}
           name={names[standing.playerIndex]}
-          highlight={getHighlight(firstPosition + i, playerCount)}
+          highlight={highlights.get(standing.playerIndex) ?? null}
         />
       ))}
     </div>

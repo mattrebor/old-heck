@@ -1,11 +1,11 @@
 import { useContext } from "react";
 import type { Standing } from "../../utils/ranking";
-import {
-  TV_MIN_PLAYERS_FOR_BOTTOM_THREE,
-  formatScore,
-} from "../../utils/tvLayout";
+import { getLeaderboardRows, getTopAndBottom } from "../../utils/topAndBottom";
+import { formatScore } from "../../utils/tvLayout";
 import FitText from "./FitText";
 import { TvShellContext } from "./tvShellContext";
+
+const MAX_ROWS = 3;
 
 function LeaderboardGroup({
   title,
@@ -22,16 +22,26 @@ function LeaderboardGroup({
 
   return (
     <div className="flex-1 min-w-0 flex flex-col">
-      <h2 className="text-[4vmin] text-tv-soft">{title}</h2>
-      {standings.map(({ playerIndex, rank, total }) => (
+      <h2 className="text-[4vmin] text-tv-soft">
+        {title}
+        {standings.length <= MAX_ROWS && ` ${standings.length}`}
+      </h2>
+      {getLeaderboardRows(standings, MAX_ROWS).map(({ playerIndexes, rank, total }) => (
         <div
-          key={playerIndex}
+          key={playerIndexes[0]}
           className="flex-1 max-h-[11vmin] flex items-center gap-[0.9vw]"
         >
           <span className={`flex-none ${
               isCompact ? "w-[1.1em]" : "w-[1.7em]"
             } ${rankClass}`}>{rank}</span>
-          <FitText text={names[playerIndex]} className="flex-1" />
+          <FitText
+            text={
+              playerIndexes.length > 1
+                ? `${playerIndexes.length} tied`
+                : names[playerIndexes[0]]
+            }
+            className="flex-1"
+          />
           <span className="flex-none">{formatScore(total)}</span>
         </div>
       ))}
@@ -40,7 +50,8 @@ function LeaderboardGroup({
 }
 
 /**
- * Top 3, plus bottom 3 when there are enough players to keep them separate
+ * Top 3, plus bottom 3 when there are enough players to keep them separate.
+ * A tie that doesn't fit is one row, such as "6 tied".
  */
 export default function TvMiniLeaderboard({
   standings,
@@ -50,6 +61,7 @@ export default function TvMiniLeaderboard({
   names: string[];
 }) {
   const { isCompact } = useContext(TvShellContext);
+  const { top, bottom } = getTopAndBottom(standings);
 
   return (
     <aside
@@ -61,17 +73,17 @@ export default function TvMiniLeaderboard({
       }`}
     >
       <LeaderboardGroup
-        title={`Top ${Math.min(3, standings.length)}`}
-        standings={standings.slice(0, 3)}
+        title="Top"
+        standings={top}
         names={names}
         rankClass="text-tv-gold"
       />
-      {standings.length >= TV_MIN_PLAYERS_FOR_BOTTOM_THREE && (
+      {bottom.length > 0 && (
         <>
           <hr className="portrait:hidden my-[1.4vmin] border-t-[0.3vmin] border-tv-tile" />
           <LeaderboardGroup
-            title="Bottom 3"
-            standings={standings.slice(-3)}
+            title="Bottom"
+            standings={bottom}
             names={names}
             rankClass="text-tv-low"
           />
