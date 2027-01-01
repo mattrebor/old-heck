@@ -99,6 +99,10 @@ Game {
 
 Each `Round` has optional `trump` (`Suit | "none"`) and `isTrumpPlayed` (someone has played the first trump). Both are missing in older rounds and until the owner sets them in `TrumpBar`, so leave them out instead of writing `undefined`, which Firestore refuses inside a round. The TV shows them with `TvTrump`, and `TvTrumpMoment` announces the first trump. Draw suits with `SuitIcon`: iPhones and iPads can show the characters as emoji.
 
+### Winner Fanfare
+
+`useFanfare` (in `TvShell`) owns the sound and gets past the browser's block on sound; `useWinnerReveal` plays it once when a game ends while the TV page is open, and again for each press of Replay. If you replace `src/assets/fanfare.mp3`, update the times in `utils/fanfare.ts`. The tune is original on purpose: don't swap in a copyrighted one.
+
 ### Scoring Logic
 
 The scoring formula is defined in `src/scoring.ts`:

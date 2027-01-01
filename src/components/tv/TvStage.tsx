@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import type { GameSetup, Round } from "../../types";
 import type { GameSubscriptionState } from "../../hooks/useGameSubscription";
 import { calculateStandings } from "../../utils/ranking";
@@ -42,7 +42,9 @@ export default function TvStage({
   completedRounds: Round[];
   currentRound: Round | null;
 }) {
-  const { isCompact, isPortrait, showScores } = useContext(TvShellContext);
+  const { isCompact, isPortrait, showScores, replayCount } = useContext(TvShellContext);
+  // A game that was over when the page opened only gets the fanfare from Replay
+  const [wasOverAtOpen] = useState(gameStatus === "completed");
   const names = getDisplayNames(setup.players);
   const standings = calculateStandings(completedRounds, setup.players.length);
 
@@ -60,7 +62,12 @@ export default function TvStage({
 
   if (scene === "final") {
     return completedRounds.length > 0 ? (
-      <TvFinalScene standings={standings} names={names} />
+      <TvFinalScene
+        key={replayCount}
+        standings={standings}
+        names={names}
+        shouldPlay={!wasOverAtOpen || replayCount > 0}
+      />
     ) : (
       <TvMessage message="Game over" />
     );

@@ -8,12 +8,17 @@ export default function TvControlButton({
   onClick,
   isVisible,
   isCompact,
+  isHighlighted = false,
+  label,
   testId,
   children,
 }: {
   onClick: () => void;
   isVisible: boolean;
   isCompact: boolean;
+  isHighlighted?: boolean;
+  /** For screen readers, when the button shows only a symbol */
+  label?: string;
   testId: string;
   children: ReactNode;
 }) {
@@ -21,7 +26,11 @@ export default function TvControlButton({
     <button
       onClick={onClick}
       data-testid={testId}
-      className={`flex-none rounded-[1vmin] bg-tv-tile leading-tight text-tv-ink hover:bg-tv-ink hover:text-tv-deep focus-visible:outline focus-visible:outline-4 focus-visible:outline-tv-gold ${
+      aria-label={label}
+      title={label}
+      className={`flex-none rounded-[1vmin] leading-tight hover:bg-tv-ink hover:text-tv-deep focus-visible:outline focus-visible:outline-4 focus-visible:outline-tv-gold ${
+        isHighlighted ? "bg-tv-gold text-tv-on-gold" : "bg-tv-tile text-tv-ink"
+      } ${
         isCompact
           ? "min-h-[44px] px-[14px] text-[17px]"
           : "px-[1.6vmin] py-[0.8vmin] text-[2.6vmin]"

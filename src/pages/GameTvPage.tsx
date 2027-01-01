@@ -20,7 +20,8 @@ export default function GameTvPage() {
     return <TvStage setup={setup} {...game} />;
   }
 
-  const isInRound = game.currentRound !== null && game.gameStatus !== "completed";
+  const isGameActive = setup !== null && game.gameStatus !== "completed";
+  const isInRound = game.currentRound !== null && isGameActive;
 
   return (
     <>
@@ -31,6 +32,10 @@ export default function GameTvPage() {
       <meta name="apple-mobile-web-app-title" content="Old Heck" />
       <TvShell
         isOffline={isOffline}
+        isGameActive={isGameActive}
+        canReplay={
+          game.gameStatus === "completed" && game.completedRounds.length > 0
+        }
         canToggleScores={isInRound && game.completedRounds.length > 0}
       >
         {renderContent()}

@@ -42,6 +42,8 @@
 
 ## Remaining
 
+- (HIGH) Fix Top 3 / Bottom 3 on the TV when many players are tied, which is common in early rounds. `TvMiniLeaderboard` and `getHighlight` in `TvStandingsList` pick players by position instead of rank, so some tied players are shown or highlighted and others with the same score are not, and players tied for the lead can be in the Bottom 3. `TvPodium` also shows at most 4 runners-up, so ties can be cut off there too.
+- (HIGH) Short address for the TV view, because typing the full one with a TV remote is painful. Idea: a fixed `/tv` page to bookmark once on the TV. It shows a 4-character code, and the owner enters that code on their phone to send the game there, so nothing is typed on the TV. The next game can go to the same TV without touching it. The site's domain is long too, so point one short link (from a URL shortener, or a short domain) at `/tv`. Don't shorten each game's link: that means typing a new one every time.
 - (MEDIUM) Show score breakdown at the top of the page when blind bid phase
 - (MEDIUM) do not allow blind bids of 0. It needs to be greater than 0
 - (LOW) The staging E2E job still runs against the prod Firebase project and leaves orphan test games (real-mode `deleteGame` is a no-op). Consider a separate staging Firebase project so post-merge E2E doesn't write to prod. Note: PR E2E now runs fully isolated against the emulator, so this is no longer on the critical path.
