@@ -23,6 +23,7 @@ export default function FixRoundDialog({
   const [draft, setDraft] = useState<Round>(round);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
+  const isImpossible = hasImpossibleResults(draft);
   const { bidsEqualTricks } = calculateBiddingValidation(draft.scores, draft.roundNumber);
 
   async function handleSave() {
@@ -64,7 +65,7 @@ export default function FixRoundDialog({
             Bids can't total {draft.roundNumber}, the number of tricks. Change a bid to save.
           </p>
         )}
-        {hasImpossibleResults(draft) && (
+        {isImpossible && (
           <div className="mt-4">
             <ImpossibleResultsNote />
           </div>
@@ -86,7 +87,7 @@ export default function FixRoundDialog({
           <button
             type="button"
             onClick={handleSave}
-            disabled={isSaving || bidsEqualTricks}
+            disabled={isSaving || bidsEqualTricks || isImpossible}
             data-testid="fix-round-save"
             className="flex-1 rounded-xl bg-blue-600 px-4 py-3 font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
           >

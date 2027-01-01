@@ -261,7 +261,7 @@ test.describe('Multi-Session Real-Time Updates', () => {
         ],
         results: [
           { playerIndex: 0, made: true },
-          { playerIndex: 1, made: true }, // Changed to made since bid is 0
+          { playerIndex: 1, made: false }, // Not everyone can make it
         ],
       });
 

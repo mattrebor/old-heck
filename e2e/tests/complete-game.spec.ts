@@ -40,8 +40,8 @@ test.describe('Complete Game Flow', () => {
     await gamePage.completeRegularBidding();
 
     // Results
-    await gamePage.markPlayerMade(0); // Alice makes her bid: (0×0)+10 = +11
-    await gamePage.markPlayerMade(1); // Bob makes his bid: (0×0)+10 = +11
+    await gamePage.markPlayerMade(0); // Alice makes her bid: (0×0)+10 = +10
+    await gamePage.markPlayerMissed(1); // Bob misses his bid: -((0×0)+10) = -10
     await gamePage.completeRound();
 
     // Verify scores after round 1
@@ -63,7 +63,7 @@ test.describe('Complete Game Flow', () => {
 
     // Results
     await gamePage.markPlayerMade(0); // Alice makes blind bid: ((1×1)+10)×2 = +22
-    await gamePage.markPlayerMade(1); // Bob makes his bid: (0×0)+10 = +11
+    await gamePage.markPlayerMissed(1); // Bob misses his bid: -((0×0)+10) = -10
     await gamePage.completeRound();
 
     // Start round 3
@@ -91,8 +91,8 @@ test.describe('Complete Game Flow', () => {
     await expect(page.getByText(/Round 3 Complete/i)).toBeVisible();
 
     // Verify final scores in totals table after 3 rounds
-    // Alice: +11 (R1) +22 (R2) -14 (R3) = +19
-    // Bob: +11 (R1) +11 (R2) +14 (R3) = +36
+    // Alice: +10 (R1) +22 (R2) -14 (R3) = +18
+    // Bob: -10 (R1) -10 (R2) +14 (R3) = -6
 
     // Verify scores are visible (don't check exact winner since game continues)
     await expect(page.getByText(/Round 3 Complete/i)).toBeVisible();
@@ -123,7 +123,7 @@ test.describe('Complete Game Flow', () => {
       ],
       results: [
         { playerIndex: 0, made: true },
-        { playerIndex: 1, made: true },
+        { playerIndex: 1, made: false },
       ],
     });
 
@@ -138,7 +138,7 @@ test.describe('Complete Game Flow', () => {
 
     // Totals should show round 1 scores with deltas
     // Check the round 1 delta for player 0 (Alice) - mobile view
-    await expect(page.getByTestId('mobile-round-1-delta-player0')).toBeVisible({ timeout: 10000 }); // Both players made their 0 bids: (0×10)+10 = +10 each
+    await expect(page.getByTestId('mobile-round-1-delta-player0')).toBeVisible({ timeout: 10000 }); // Made a 0 bid: (0×0)+10 = +10
 
     // Clean up: Delete the game
     await deleteGame(gameId);
@@ -166,7 +166,7 @@ test.describe('Complete Game Flow', () => {
       ],
       results: [
         { playerIndex: 0, made: true },
-        { playerIndex: 1, made: true },
+        { playerIndex: 1, made: false },
       ],
     });
 
