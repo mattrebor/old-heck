@@ -8,10 +8,11 @@ This document explains the Firestore security rules for the Old Heck application
 
 The security rules implement the following permissions model:
 
-#### Read Access (Public)
-- **Anyone can read game documents** (authenticated or not)
+#### Read Access (Public With a Link)
+- **Anyone can read a game if they know its ID** (authenticated or not)
 - This allows view-only links to work without requiring authentication
 - Users can share game URLs with others to view scores
+- **Only owners can list games**, and only their own. A query on `games` must include `where("createdBy.uid", "==", uid)`, or it is denied
 
 #### Create Access (Authenticated Users Only)
 - Only **authenticated users** can create new games
@@ -37,7 +38,7 @@ The security rules implement the following permissions model:
 The rules enforce several security constraints:
 
 1. **Creator Validation**: When creating a game, the `createdBy.uid` must match `request.auth.uid`
-2. **Email**: New games don't include one, because anyone can read a game. If `createdBy.email` is sent, it must match `request.auth.token.email`
+2. **Email**: New games don't include one, because anyone with the link can read a game. If `createdBy.email` is sent, it must match `request.auth.token.email`
 3. **Immutable Fields**: Once created, `createdBy`, `setup`, and `createdAt` cannot be changed
 4. **Status Validation**: The `status` field must be either `in_progress` or `completed`
 5. **Default Deny**: All other collections are denied by default
@@ -109,7 +110,7 @@ To deploy rules across dev/staging/production:
 ## Common Issues
 
 ### "Permission denied" errors
-- **For reads**: This shouldn't happen as all games are publicly readable
+- **For reads**: Reading one game by ID always works. A query is denied unless it only asks for the signed-in user's own games
 - **For creates**: User must be authenticated and include valid `createdBy` data
 - **For updates/deletes**:
   - For games with `createdBy`: User must be the game owner (matching `createdBy.uid`)
@@ -146,7 +147,7 @@ This ensures **backwards compatibility** - old games continue to work while new 
 1. **Never trust client data**: The rules validate all incoming data
 2. **Principle of least privilege**: Users can only access what they need
 3. **Immutable creator**: Prevents games from being hijacked by changing ownership (for games with `createdBy`)
-4. **Public reads, private writes**: Anyone can view, only owners can modify
+4. **Reads by link, private writes**: Anyone with a link can view, only owners can list or modify
 5. **Version control**: Keep rules in source control for audit trail
 6. **Backwards compatibility**: Support legacy data structures to avoid breaking existing games
 
@@ -173,7 +174,7 @@ updateGame(gameId, {
   updatedAt: serverTimestamp()
 })
 
-// Anyone reads a game
+// Anyone with the link reads a game
 getGame(gameId)
 ```
 
@@ -188,6 +189,10 @@ createGame({
   createdBy: { uid: 'someone-else', ... }
 })
 // DENIED: createdBy.uid doesn't match request.auth.uid
+
+// Anyone lists all games, or someone else's
+getDocs(collection(db, 'games'))
+// DENIED: Only your own games can be listed
 
 // User tries to update someone else's game
 // DENIED: Not the game owner

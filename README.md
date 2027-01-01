@@ -556,7 +556,7 @@ Bid of 0 tricks (regular):
 
 The app implements Firebase Security Rules to protect game data:
 
-- **Public Read**: Anyone can view games (enables view-only links)
+- **Read by Link**: Anyone with a game's link can view it. Only its owner can list it
 - **Authenticated Create**: Only signed-in users can create games
 - **Owner-Only Write**: Only game creators can update/delete their games
 - **Immutable Fields**: Creator and game setup cannot be changed after creation
