@@ -25,6 +25,8 @@ const SCENE_TEXT: Record<TvState, RegExp> = {
   standings: /Standings after round 14/,
   'new-leader': /New leader!/,
   final: /Game over/,
+  tied: /Overbid|Underbid|Bids match/,
+  'tied-final': /Game over/,
 };
 
 /** Find text that is off screen, overlaps other text, or (optionally) is cut off */
@@ -162,6 +164,21 @@ test.describe('TV view', () => {
     expect(title).toBeGreaterThan(90);
     if (process.env.OUT) await page.screenshot({ path: `${process.env.OUT}/full.png` });
     await context.close();
+  });
+
+  test('should treat players with the same score the same', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const players = NAMES.slice(0, 10);
+    await seedTvGame('tv-tied', buildTvGame('tied', players));
+    await page.goto('/game/tv-tied/tv');
+    const leaderboard = page.getByTestId('tv-mini-leaderboard');
+    // One leader, seven tied behind, and the last two
+    await expect(leaderboard).toHaveText('Top1Alexandria1127 tied10Bottom 23Isabella−113Jo−11');
+
+    await seedTvGame('tv-tied', buildTvGame('tied-final', players));
+    const winner = page.getByTestId('tv-winner');
+    await expect(winner).toContainText('Winners');
+    for (const name of players.slice(0, 8)) await expect(winner).toContainText(name);
   });
 
   test('should follow a game live', async ({ page }) => {

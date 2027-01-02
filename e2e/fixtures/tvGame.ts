@@ -11,7 +11,9 @@ export type TvState =
   | 'playing'
   | 'standings'
   | 'new-leader'
-  | 'final';
+  | 'final'
+  | 'tied'
+  | 'tied-final';
 
 const CURRENT_ROUND = 15;
 
@@ -30,12 +32,13 @@ function createScoredRound(roundNumber: number, players: string[]): Round {
 
 /** Build a game that has just reached the given TV scene, in round 15 of 17 */
 export function buildTvGame(state: TvState, players: string[]): Omit<Game, 'id'> {
+  const isPlaying = state === 'playing' || state === 'tied';
   const current = createScoredRound(CURRENT_ROUND, players);
   const lastBidder = (current.firstBidderIndex + players.length - 1) % players.length;
 
   // The widest suit name and status
   current.trump = '♦';
-  current.isTrumpPlayed = state === 'playing';
+  current.isTrumpPlayed = isPlaying;
 
   // A two-digit blind bid is the widest thing a tile has to hold
   current.scores[0] = { ...current.scores[0], bid: 12, blindBid: true };
@@ -46,7 +49,7 @@ export function buildTvGame(state: TvState, players: string[]): Omit<Game, 'id'>
         ? -1
         : ps.bid,
     blindBid: state === 'bidding' && i === lastBidder ? false : ps.blindBid,
-    met: state === 'playing' && i % 4 !== 3 ? ps.met : null,
+    met: isPlaying && i % 4 !== 3 ? ps.met : null,
   }));
 
   // Bids of 5 and 10 use up all 15 tricks, which is the total nobody may reach
@@ -72,8 +75,8 @@ export function buildTvGame(state: TvState, players: string[]): Omit<Game, 'id'>
     }
   }
 
-  const hasRound = !['standings', 'new-leader', 'final'].includes(state);
-  const rounds = Array.from({ length: CURRENT_ROUND - 1 }, (_, i) =>
+  const hasRound = !['standings', 'new-leader', 'final', 'tied-final'].includes(state);
+  let rounds = Array.from({ length: CURRENT_ROUND - 1 }, (_, i) =>
     createScoredRound(i + 1, players)
   );
   if (state === 'new-leader') {
@@ -82,13 +85,23 @@ export function buildTvGame(state: TvState, players: string[]): Omit<Game, 'id'>
     rounds[rounds.length - 1].scores[last.playerIndex].score = 200;
   }
 
+  // Early games have few different scores: one or two at the bottom, a big tie
+  // above them and, while playing, a single leader
+  if (state === 'tied' || state === 'tied-final') {
+    const round = createScoredRound(1, players);
+    round.scores.forEach((ps, i) => {
+      ps.score = i >= players.length - 2 ? -11 : state === 'tied' && i === 0 ? 11 : 10;
+    });
+    rounds = [round];
+  }
+
   return {
     setup: { players, decks: 10, maxRounds: 17, firstPlayerIndex: 0 },
     rounds,
     ...(hasRound && { inProgressRound: current }),
     currentPhase:
-      state === 'playing' ? 'results' : hasRound ? 'bidding' : 'score-review',
+      isPlaying ? 'results' : hasRound ? 'bidding' : 'score-review',
     biddingPhase: state === 'blind' ? 'blind-declaration-and-entry' : 'regular-bid-entry',
-    status: state === 'final' ? 'completed' : 'in_progress',
+    status: state === 'final' || state === 'tied-final' ? 'completed' : 'in_progress',
   } as Omit<Game, 'id'>;
 }
