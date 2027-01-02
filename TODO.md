@@ -42,7 +42,17 @@
 
 ## Remaining
 
-- (HIGH) Shorter address for `/tv`. The production domain is long to type with a TV remote once. Either a free second Firebase Hosting site with a short name, or one link from a URL shortener, pointing at `/tv`.
+- (HIGH, try a mockup first) Optional: record who wins each hand, so the TV has something happening during a round. Marking Made/Missed at the end of the round stays the default.
+  - Phone: one tap on the winner's name per hand, with Undo. Stopping partway is fine: the round then ends with Made/Missed as now. If every hand was recorded, Made/Missed is filled in to confirm
+  - TV: each player's tile counts hands won against the bid, such as "1 of 3", and shows when someone reaches their bid, goes over it (already missed) or can't reach it anymore. Also show hands left and who leads next (the winner of the last hand)
+  - Data: new optional field for hands won in the round, missing in older games. Scoring doesn't change
+  - Unsure: whether a tap per hand is too much work for the scorekeeper. Try it for one real game before building more
 - (MEDIUM) Show score breakdown at the top of the page when blind bid phase
 - (MEDIUM) do not allow blind bids of 0. It needs to be greater than 0
 - (LOW) The staging E2E job still runs against the prod Firebase project and leaves orphan test games (real-mode `deleteGame` is a no-op). Consider a separate staging Firebase project so post-merge E2E doesn't write to prod. Note: PR E2E now runs fully isolated against the emulator, so this is no longer on the critical path.
+- (MEDIUM) Leaderboard by year and all time
+  - Step 1, one host: a page counting the signed-in host's finished games by player name. Works with existing games and needs no database change. Show wins, games played and win rate, since total points aren't comparable between games of different lengths and scoring rules
+  - Same person under two names ("Rob", "Robert"): let the host merge names without changing the saved games
+  - Step 2, several hosts: a shared group. A host creates it and sends the other hosts a private invite link; each game can be added to the group. Only hosts need to sign in, as they do now. Players stay names on the group's list
+  - Step 2 needs a new optional group on games, rules so that members can list only their group's games, and each host choosing which older games to add
+  - Decide: a minimum number of games to be ranked, whether games ended early count, and how shared wins count

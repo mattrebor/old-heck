@@ -103,6 +103,8 @@ Each `Round` has optional `trump` (`Suit | "none"`) and `isTrumpPlayed` (someone
 
 `/tv` shows a 4-letter code (`tvCodes/{code}`, lasts an hour, deleted when used) that leads to the TV's long random ID. The phone writes the game to `tvs/{tvId}` and remembers the ID (`tvPairing.ts`, `utils/tvDevice.ts`). Never store a game ID under a code: codes are short enough to try them all, and games are public to anyone with their ID. `TvScreen` stays mounted when the game changes, so that sound stays allowed.
 
+`oldheck.web.app` is a second Hosting site that only forwards to `/tv` in production. Normal deploys don't touch it. After changing `firebase.tv-address.json`, run `firebase deploy --only hosting --config firebase.tv-address.json --project oheck-ce403`.
+
 ### Winner Fanfare
 
 `useFanfare` (in `TvShell`) owns the sound and gets past the browser's block on sound; `useWinnerReveal` plays it once when a game ends while the TV page is open, and again for each press of Replay. If you replace `src/assets/fanfare.mp3`, update the times in `utils/fanfare.ts`. The tune is original on purpose: don't swap in a copyrighted one.
