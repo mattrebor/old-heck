@@ -14,62 +14,70 @@ export interface GameSubscriptionState {
   error: string | null;
 }
 
+const EMPTY_STATE: GameSubscriptionState = {
+  setup: null,
+  completedRounds: [],
+  currentRound: null,
+  currentPhase: null,
+  biddingPhase: null,
+  gameStatus: null,
+  loading: true,
+  error: null,
+};
+
+/**
+ * Follow a game live. When the ID changes, nothing of the previous game is
+ * returned while the next one loads.
+ */
 export function useGameSubscription(gameId: string | undefined): GameSubscriptionState {
-  const [setup, setSetup] = useState<GameSetup | null>(null);
-  const [completedRounds, setCompletedRounds] = useState<Round[]>([]);
-  const [currentRound, setCurrentRound] = useState<Round | null>(null);
-  const [currentPhase, setCurrentPhase] = useState<string | null>(null);
-  const [biddingPhase, setBiddingPhase] = useState<"blind-declaration-and-entry" | "regular-bid-entry" | null>(null);
-  const [gameStatus, setGameStatus] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [latest, setLatest] = useState<{
+    gameId: string;
+    state: GameSubscriptionState;
+  } | null>(null);
 
   useEffect(() => {
-    if (!gameId) {
-      setError("No game ID provided");
-      setLoading(false);
-      return;
+    if (!gameId) return;
+
+    function update(changes: Partial<GameSubscriptionState>) {
+      setLatest((previous) => ({
+        gameId: gameId!,
+        state: {
+          ...(previous && previous.gameId === gameId
+            ? previous.state
+            : EMPTY_STATE),
+          loading: false,
+          ...changes,
+        },
+      }));
     }
 
-    const gameRef = doc(db, "games", gameId);
-
-    const unsubscribe = onSnapshot(
-      gameRef,
+    return onSnapshot(
+      doc(db, "games", gameId),
       (snapshot) => {
         if (!snapshot.exists()) {
-          setError("Game not found");
-          setLoading(false);
+          update({ error: "Game not found" });
           return;
         }
 
-        const game = { id: snapshot.id, ...snapshot.data() } as Game;
-
-        setSetup(game.setup);
-        setCompletedRounds(game.rounds || []);
-        setCurrentRound(game.inProgressRound || null);
-        setCurrentPhase(game.currentPhase || null);
-        setBiddingPhase(game.biddingPhase || null);
-        setGameStatus(game.status);
-        setLoading(false);
+        const game = snapshot.data() as Game;
+        update({
+          setup: game.setup,
+          completedRounds: game.rounds || [],
+          currentRound: game.inProgressRound || null,
+          currentPhase: game.currentPhase || null,
+          biddingPhase: game.biddingPhase || null,
+          gameStatus: game.status,
+        });
       },
       (err) => {
         console.error("Error loading game:", err);
-        setError("Failed to load game");
-        setLoading(false);
+        update({ error: "Failed to load game" });
       }
     );
-
-    return () => unsubscribe();
   }, [gameId]);
 
-  return {
-    setup,
-    completedRounds,
-    currentRound,
-    currentPhase,
-    biddingPhase,
-    gameStatus,
-    loading,
-    error,
-  };
+  if (!gameId) {
+    return { ...EMPTY_STATE, loading: false, error: "No game ID provided" };
+  }
+  return latest?.gameId === gameId ? latest.state : EMPTY_STATE;
 }

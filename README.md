@@ -333,7 +333,11 @@ The app provides a seamless flow with automatic progression between phases:
   - Helps spectators see exactly when updates happen without refreshing
 
 **TV View**
-- In the Share dialog, click "Open TV View" on the laptop connected to your TV (or go to `/game/:gameId/tv`; no sign-in needed)
+- Open `/tv` on the TV and bookmark it. It shows a 4-letter code (no sign-in needed). On the phone that keeps score, open **Share** and enter the code; the TV switches to the game
+  - The phone remembers the TV, so the next game takes one tap: **Show on my last TV**
+  - **Change game** in the TV's top bar shows a code again, for someone else's phone. So does opening the page after a game is over
+  - A code works once, for up to an hour while it's on the screen
+- Without a code: click "Open TV View" in the Share dialog on the laptop connected to your TV, or go to `/game/:gameId/tv`
 - Press **F** or use the on-screen button for full screen. The button sits in the top bar, and it and the cursor hide when the mouse is idle, and the screen stays awake where the browser supports it
 - Shows one thing at a time and follows the game by itself:
   - **Bidding**: who is up, who is next, tricks bid so far, how far over (🔥 orange) or under (❄️ blue) the bids are, with a glow when they swing from one to the other, and the bid the last player can't make
@@ -461,6 +465,7 @@ src/
 │   ├── GamePlayPage.tsx     # Active game (owner)
 │   ├── GameViewPage.tsx     # View-only (spectators, refactored)
 │   ├── GameTvPage.tsx       # TV view (display only)
+│   ├── TvHomePage.tsx       # Fixed TV page that shows the game a phone sends
 │   ├── MyGamesPage.tsx      # User's game list
 │   └── GameHistoryPage.tsx  # Legacy (deprecated)
 ├── assets/              # Winner fanfare: an original tune, played with CC0 recordings from VSCO 2 Community Edition

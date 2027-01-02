@@ -99,6 +99,10 @@ Game {
 
 Each `Round` has optional `trump` (`Suit | "none"`) and `isTrumpPlayed` (someone has played the first trump). Both are missing in older rounds and until the owner sets them in `TrumpBar`, so leave them out instead of writing `undefined`, which Firestore refuses inside a round. The TV shows them with `TvTrump`, and `TvTrumpMoment` announces the first trump. Draw suits with `SuitIcon`: iPhones and iPads can show the characters as emoji.
 
+### TV Codes
+
+`/tv` shows a 4-letter code (`tvCodes/{code}`, lasts an hour, deleted when used) that leads to the TV's long random ID. The phone writes the game to `tvs/{tvId}` and remembers the ID (`tvPairing.ts`, `utils/tvDevice.ts`). Never store a game ID under a code: codes are short enough to try them all, and games are public to anyone with their ID. `TvScreen` stays mounted when the game changes, so that sound stays allowed.
+
 ### Winner Fanfare
 
 `useFanfare` (in `TvShell`) owns the sound and gets past the browser's block on sound; `useWinnerReveal` plays it once when a game ends while the TV page is open, and again for each press of Replay. If you replace `src/assets/fanfare.mp3`, update the times in `utils/fanfare.ts`. The tune is original on purpose: don't swap in a copyrighted one.
@@ -150,6 +154,7 @@ Without a connection, Firestore keeps writes and retries them, so `updateGameRou
 /game/:gameId               → GamePlayPage (active game - owner view)
 /game/:gameId/view          → GameViewPage (spectator view with real-time updates)
 /game/:gameId/tv            → GameTvPage (display-only view for a TV or iPad)
+/tv                         → TvHomePage (fixed TV page; phones send it a game with a code)
 /my-games                   → MyGamesPage (user's game list)
 ```
 

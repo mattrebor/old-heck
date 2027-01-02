@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { useAuth } from "../../contexts/AuthContext";
+import TvSendForm from "./TvSendForm";
 
 const LINK_COPIED_TIMEOUT_MS = 2000;
 
 export default function TvLinkSection({ gameId }: { gameId: string }) {
+  const { user } = useAuth();
   const [copied, setCopied] = useState(false);
   const tvLink = `${window.location.origin}/game/${gameId}/tv`;
 
@@ -19,9 +22,14 @@ export default function TvLinkSection({ gameId }: { gameId: string }) {
         <h3 className="text-lg font-bold text-felt-600">TV View</h3>
       </div>
       <p className="text-sm text-gray-700">
-        Big-screen scoreboard. Open it on the laptop connected to your TV and
-        press F for full screen, or on an iPad that everyone can see.
+        Big-screen scoreboard for a TV, a laptop connected to one, or an iPad
+        that everyone can see.
       </p>
+      {/* Choosing what a TV shows needs an account */}
+      {user && <TvSendForm gameId={gameId} />}
+      {user && (
+        <p className="text-sm text-gray-700">Or open it without a code:</p>
+      )}
       <div className="flex flex-wrap gap-2">
         <a
           href={tvLink}

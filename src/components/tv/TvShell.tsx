@@ -22,6 +22,7 @@ export default function TvShell({
   canToggleScores,
   isGameActive,
   canReplay,
+  onChangeGame,
   children,
 }: {
   /** What is shown may be out of date */
@@ -31,6 +32,8 @@ export default function TvShell({
   isGameActive: boolean;
   /** The podium is there to be revealed again */
   canReplay: boolean;
+  /** Only when phones choose the game */
+  onChangeGame?: () => void;
   children: ReactNode;
 }) {
   const { isFullscreen, toggleFullscreen } = useFullscreen();
@@ -77,6 +80,15 @@ export default function TvShell({
           testId="tv-replay-button"
         >
           Replay
+        </TvControlButton>
+      )}
+      {onChangeGame && (
+        <TvControlButton
+          {...buttonProps}
+          onClick={onChangeGame}
+          testId="tv-change-game-button"
+        >
+          Change game
         </TvControlButton>
       )}
       <TvSoundButton
