@@ -6,6 +6,7 @@ import GameViewPage from "./pages/GameViewPage";
 import GameTvPage from "./pages/GameTvPage";
 import TvHomePage from "./pages/TvHomePage";
 import MyGamesPage from "./pages/MyGamesPage";
+import LeaderboardPage from "./pages/LeaderboardPage";
 import "./index.css";
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<GameSetupPage />} />
           <Route path="/my-games" element={<MyGamesPage />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
           <Route path="/tv" element={<TvHomePage />} />
           <Route path="/game/:gameId" element={<GamePlayPage />} />
           <Route path="/game/:gameId/shared/:token" element={<GamePlayPage isSharedAccess={true} />} />

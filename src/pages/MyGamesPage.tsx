@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { collection, query, where, orderBy, onSnapshot } from "firebase/firestore";
 import { db, deleteGame, removeOwnerEmails } from "../firebase";
 import { useAuth } from "../contexts/AuthContext";
@@ -104,7 +104,16 @@ export default function MyGamesPage() {
           <span className="text-3xl sm:text-4xl">🎮</span>
           My Games
         </h2>
-        <p className="text-gray-700">Games you've created</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-gray-700">Games you've created</p>
+          <Link
+            to="/leaderboard"
+            data-testid="my-games-leaderboard-link"
+            className="px-4 py-3 bg-white text-felt-600 rounded-xl font-bold shadow-card hover:shadow-card-hover transition-all"
+          >
+            🏆 Leaderboard
+          </Link>
+        </div>
       </div>
 
       {games.length === 0 ? (
