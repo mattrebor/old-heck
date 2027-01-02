@@ -33,19 +33,17 @@ const threeGames = [
 ];
 
 describe("buildHostLeaderboard", () => {
-  it("should count a tie for first as a win for both and share the rank", () => {
-    const { ranked, unranked, minGames } = buildHostLeaderboard(threeGames);
-    expect(minGames).toBe(3);
+  it("should give everyone tied for first a win, and leave out people without one", () => {
+    const { ranked } = buildHostLeaderboard(threeGames);
     expect(ranked).toEqual([
       { name: "Ann", games: 3, wins: 2, winRate: 2 / 3, rank: 1 },
       { name: "Bob", games: 3, wins: 2, winRate: 2 / 3, rank: 1 },
     ]);
-    expect(unranked.map((r) => r.name)).toEqual(["Cy"]);
   });
 
-  it("should only count the chosen year, and need fewer games early on", () => {
-    const { gameCount, minGames, ranked } = buildHostLeaderboard(threeGames, 2026);
-    expect([gameCount, minGames]).toEqual([2, 2]);
+  it("should only count the chosen year", () => {
+    const { gameCount, ranked } = buildHostLeaderboard(threeGames, 2026);
+    expect(gameCount).toBe(2);
     expect(ranked.map((r) => [r.name, r.wins, r.rank])).toEqual([
       ["Ann", 2, 1],
       ["Bob", 1, 2],
@@ -60,24 +58,18 @@ describe("buildHostLeaderboard", () => {
     expect(buildHostLeaderboard(games).ranked.map((r) => [r.name, r.rank])).toEqual([
       ["Bob", 1],
       ["Ann", 2],
-      ["Zed", 3],
     ]);
   });
 
   it("should leave out placeholder names and count a repeated name once", () => {
-    const game = createGame("2026-01-01", { "Player 1": 30, Mike: 20, mike: 10 });
+    const game = createGame("2026-01-01", { "Player 1": 30, Mike: 30, mike: 30 });
     expect(buildHostLeaderboard([game]).ranked).toEqual([
-      { name: "Mike", games: 1, wins: 0, winRate: 0, rank: 1 },
+      { name: "Mike", games: 1, wins: 1, winRate: 1, rank: 1 },
     ]);
   });
 
   it("should handle having no games", () => {
-    expect(buildHostLeaderboard([])).toEqual({
-      gameCount: 0,
-      minGames: 0,
-      ranked: [],
-      unranked: [],
-    });
+    expect(buildHostLeaderboard([])).toEqual({ gameCount: 0, ranked: [] });
   });
 });
 

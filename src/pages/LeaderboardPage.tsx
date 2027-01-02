@@ -28,7 +28,7 @@ export default function LeaderboardPage() {
     if (games.length === 0) {
       return (
         <p className="bg-white rounded-xl shadow-card p-8 text-center text-gray-600">
-          No finished games yet. Players show up here after your first one.
+          No finished games yet. Winners show up here after your first one.
         </p>
       );
     }
@@ -48,7 +48,7 @@ export default function LeaderboardPage() {
           <span className="text-3xl sm:text-4xl">🏆</span>
           Leaderboard
         </h2>
-        <p className="text-gray-700">Everyone in the games you've hosted</p>
+        <p className="text-gray-700">Winners of the games you've hosted</p>
       </div>
       {renderContent()}
     </div>

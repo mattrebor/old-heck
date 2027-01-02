@@ -2,9 +2,6 @@ import type { Game } from "../types";
 import { isPlaceholderName } from "./frequentPlayers";
 import { calculateStandings } from "./ranking";
 
-/** Keeps someone who won their only game from being first with 100% */
-const MIN_GAMES_TO_RANK = 3;
-
 export type PlayerRecord = {
   name: string;
   games: number;
@@ -17,11 +14,8 @@ export type RankedRecord = PlayerRecord & { rank: number };
 
 export type HostLeaderboard = {
   gameCount: number;
-  /** Games needed to be ranked */
-  minGames: number;
+  /** Everyone with at least one win, best first */
   ranked: RankedRecord[];
-  /** People with too few games, most games first */
-  unranked: PlayerRecord[];
 };
 
 function getNameKey(name: string): string {
@@ -77,30 +71,22 @@ export function getYears(games: Game[]): number[] {
 
 /**
  * Rank players by the share of their games they won. Everyone tied for first
- * in a game won it. Names are matched without looking at capitals or spaces.
+ * in a game won it. People without a win are left out. Names are matched
+ * without looking at capitals or spaces.
  *
  * @param games - Games with results, newest first
  * @param year - Only count games started in this year
  */
 export function buildHostLeaderboard(games: Game[], year?: number): HostLeaderboard {
   const counted = year === undefined ? games : games.filter((game) => getYear(game) === year);
-  const records = countResults(counted);
-  // Early in a year nobody has enough games yet, so ask for what is possible
-  const minGames = Math.min(MIN_GAMES_TO_RANK, Math.max(0, ...records.map((r) => r.games)));
+  const winners = countResults(counted).filter((record) => record.wins > 0);
 
   const ranked: RankedRecord[] = [];
-  for (const record of records.filter((r) => r.games >= minGames).sort(compareRecords)) {
+  for (const record of winners.sort(compareRecords)) {
     const last = ranked.at(-1);
     const isTied = last !== undefined && compareRecords(last, record) === 0;
     ranked.push({ ...record, rank: isTied ? last.rank : (last?.rank ?? 0) + 1 });
   }
 
-  return {
-    gameCount: counted.length,
-    minGames,
-    ranked,
-    unranked: records
-      .filter((r) => r.games < minGames)
-      .sort((a, b) => b.games - a.games || b.wins - a.wins),
-  };
+  return { gameCount: counted.length, ranked };
 }

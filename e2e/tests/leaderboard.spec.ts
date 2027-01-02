@@ -37,10 +37,12 @@ test('should rank players in the games the user hosted', async ({ page, request 
       }],
     });
   };
-  await seed('board-1', '2019-03-01T12:00:00Z', ['Nora', 'Omar', 'Penelope Featherstonehaugh-Montgomery']);
+  const longName = 'Penelope Featherstonehaugh-Montgomery';
+  await seed('board-1', '2019-03-01T12:00:00Z', ['Nora', 'Omar', longName, 'Winless']);
   await seed('board-2', '2019-04-01T12:00:00Z', ['Omar', 'Nora']);
   await seed('board-3', '2019-05-01T12:00:00Z', ['nora', 'Omar']);
   await seed('board-4', '2018-05-01T12:00:00Z', ['Omar', 'Nora']);
+  await seed('board-6', '2018-06-01T12:00:00Z', [longName, 'Omar']);
   await seed('board-5', '2019-06-01T12:00:00Z', ['Stranger', 'Nora'], 'someone-else');
 
   await page.getByTestId('header-menu-toggle').click();
@@ -53,8 +55,12 @@ test('should rank players in the games the user hosted', async ({ page, request 
   await expect(ranked.nth(0)).toContainText('2 wins in 3 games');
   await expect(ranked.nth(0)).toContainText('67%');
   await expect(ranked.nth(1)).toContainText('1 win in 3 games');
-  await expect(page.getByTestId('leaderboard-unranked')).toContainText('Penelope');
-  await expect(page.getByText('Stranger')).toHaveCount(0);
+  await expect(page.getByText(/Stranger|Winless/)).toHaveCount(0);
+
+  // One win in one game is enough
+  await page.getByTestId('leaderboard-year-2018').click();
+  await expect(ranked.nth(0)).toContainText(longName);
+  await expect(ranked.nth(0)).toContainText('1 win in 1 game');
 
   // Long names don't make the page scroll sideways
   const overflow = await page.evaluate(
@@ -63,15 +69,12 @@ test('should rank players in the games the user hosted', async ({ page, request 
   expect(overflow).toBeLessThanOrEqual(0);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT, fullPage: true });
 
-  await page.getByTestId('leaderboard-year-2018').click();
-  await expect(ranked.nth(0)).toContainText('Omar');
-
   // All time counts both years
   await page.getByTestId('leaderboard-year-all').click();
   const omar = page.getByTestId('leaderboard-row').filter({ hasText: 'Omar' });
-  await expect(omar).toContainText('2 wins in 4 games');
+  await expect(omar).toContainText('2 wins in 5 games');
 
-  for (const id of ['board-1', 'board-2', 'board-3', 'board-4', 'board-5', gameId!]) {
+  for (const id of ['board-1', 'board-2', 'board-3', 'board-4', 'board-5', 'board-6', gameId!]) {
     await deleteGame(id);
   }
 });
