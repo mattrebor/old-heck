@@ -160,7 +160,7 @@ Without a connection, Firestore keeps writes and retries them, so `updateGameRou
 
 **Note**: Games load from Firestore by ID. On initial game creation, navigate to `/game/:gameId` after `createGame()` returns the ID.
 
-**Quick Rematch**: After game completion, clicking "🎮 New Game with Same Settings" navigates to `/` with `location.state.setup` containing previous game settings. GameSetupPage detects this and pre-fills the form.
+**Quick Rematch**: After game completion, clicking "🎮 New Game with Same Settings" navigates to `/` with `location.state` (`RematchState`) containing the previous game's settings and ID. A TV that was showing the previous game moves to the new one when it starts (`moveLastTvToGame`). GameSetupPage detects this and pre-fills the form.
 
 ### UX Enhancements
 

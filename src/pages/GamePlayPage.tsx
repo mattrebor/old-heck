@@ -524,7 +524,7 @@ export default function GamePlayPage({
 
   function handleStartNewGameWithSameSettings() {
     if (!setup) return;
-    navigateToNewGameWithSetup(navigate, setup);
+    navigateToNewGameWithSetup(navigate, setup, gameId);
   }
 
   async function handleGenerateShareLink() {
