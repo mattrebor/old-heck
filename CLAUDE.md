@@ -158,6 +158,7 @@ Without a connection, Firestore keeps writes and retries them, so `updateGameRou
 /game/:gameId/tv            → GameTvPage (display-only view for a TV or iPad)
 /tv                         → TvHomePage (fixed TV page; phones send it a game with a code)
 /my-games                   → MyGamesPage (user's game list)
+/leaderboard                → LeaderboardPage (wins by player in the user's own games)
 ```
 
 **Note**: Games load from Firestore by ID. On initial game creation, navigate to `/game/:gameId` after `createGame()` returns the ID.

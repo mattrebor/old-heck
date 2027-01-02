@@ -151,6 +151,20 @@ export async function loadPastPlayers(uid: string): Promise<string[][]> {
 }
 
 /**
+ * Load every finished game the user hosted, in no particular order
+ */
+export async function loadFinishedGames(uid: string): Promise<Game[]> {
+  const snapshot = await getDocs(
+    query(
+      collection(db, "games"),
+      where("createdBy.uid", "==", uid),
+      where("status", "==", "completed")
+    )
+  );
+  return snapshot.docs.map((game) => ({ id: game.id, ...game.data() }) as Game);
+}
+
+/**
  * Load a game from Firestore by ID
  */
 export async function loadGame(gameId: string): Promise<Game | null> {

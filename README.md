@@ -13,6 +13,7 @@ A modern, mobile-responsive scoring application for the card game "Old Heck" (al
 - **Google Authentication**: Secure sign-in to create and manage your games
 - **Auto-Save with Debouncing**: Blind bids save 250ms after the last change; regular bids, results and phase transitions save immediately
 - **My Games**: View all your created games with status indicators (in progress/completed)
+- **Leaderboard**: See who wins most in the games you hosted, by year and all time
 - **Delete Games**: Remove unwanted games from your list with confirmation
 - **View-Only Links**: Share live game progress with spectators
 - **Trump Tracking**: Record each round's trump suit and when it is first played, shown on the TV
@@ -354,6 +355,12 @@ The app provides a seamless flow with automatic progression between phases:
   - Use Share > **Add to Home Screen** in Safari to open it without the browser bars
 - On a TV, groups over 24 are split into pages that rotate every 8 seconds
 - Uses first names, adding an initial for duplicates. Long names shrink, then end in "…"
+
+**Leaderboard**
+- Click "🏆 Leaderboard" in the menu on a phone, or on the My Games page
+- Counts every finished game you hosted, including games ended early after at least one round. Delete a game in My Games to leave it out
+- Lists everyone with at least one win, ranked by most wins. Players with the same number of wins share a rank. A tie for first is a win for everyone tied
+- Players are matched by name, ignoring capitals and extra spaces: "Rob" and "Robert" are two people
 
 **My Games Page**
 - Click "📋 My Games" in the header to see all your games

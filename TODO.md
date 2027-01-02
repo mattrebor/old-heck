@@ -50,9 +50,7 @@
 - (MEDIUM) Show score breakdown at the top of the page when blind bid phase
 - (MEDIUM) do not allow blind bids of 0. It needs to be greater than 0
 - (LOW) The staging E2E job still runs against the prod Firebase project and leaves orphan test games (real-mode `deleteGame` is a no-op). Consider a separate staging Firebase project so post-merge E2E doesn't write to prod. Note: PR E2E now runs fully isolated against the emulator, so this is no longer on the critical path.
-- (MEDIUM) Leaderboard by year and all time
-  - Step 1, one host: a page counting the signed-in host's finished games by player name. Works with existing games and needs no database change. Show wins, games played and win rate, since total points aren't comparable between games of different lengths and scoring rules
-  - Same person under two names ("Rob", "Robert"): let the host merge names without changing the saved games
-  - Step 2, several hosts: a shared group. A host creates it and sends the other hosts a private invite link; each game can be added to the group. Only hosts need to sign in, as they do now. Players stay names on the group's list
-  - Step 2 needs a new optional group on games, rules so that members can list only their group's games, and each host choosing which older games to add
-  - Decide: a minimum number of games to be ranked, whether games ended early count, and how shared wins count
+- (MEDIUM) Leaderboard across several hosts. The one for a single host is at `/leaderboard`
+  - A shared group: a host creates it and sends the other hosts a private invite link; each game can be added to the group. Only hosts need to sign in, as they do now. Players stay names on the group's list
+  - Needs a new optional group on games, rules so that members can list only their group's games, and each host choosing which older games to add
+  - Same person under two names ("Rob", "Robert"): let the host merge names without changing the saved games. Also useful for a single host

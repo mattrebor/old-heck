@@ -122,6 +122,14 @@ export default function Header({ onShareClick }: HeaderProps = {}) {
             📋 My Games
           </Link>
           <Link
+            to="/leaderboard"
+            onClick={() => setMenuOpen(false)}
+            data-testid="header-leaderboard-link-mobile"
+            className="px-4 py-3 bg-gradient-to-r from-felt-500 to-felt-400 text-white rounded-xl hover:from-felt-600 hover:to-felt-500 transition-all font-bold shadow-card text-center"
+          >
+            🏆 Leaderboard
+          </Link>
+          <Link
             to="/"
             onClick={() => setMenuOpen(false)}
             data-testid="header-newgame-link-mobile"
