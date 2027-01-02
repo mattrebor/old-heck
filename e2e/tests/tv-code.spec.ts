@@ -84,4 +84,64 @@ test.describe('TV code', () => {
     await context.close();
     if (!isEmulator) await deleteGame(gameId!);
   });
+
+  test('should follow a rematch on the TV', async ({ page, browser, request }) => {
+    test.setTimeout(90000);
+    const setupPage = new GameSetupPage(page);
+    await setupPage.goto();
+    await signInWithTestUser(page);
+    await setupPage.setupGame({ decks: 1, players: ['Alice', 'Bob'] });
+    await setupPage.waitForGamePage();
+    const firstId = await setupPage.getGameId();
+
+    const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+    const tv = await context.newPage();
+    await tv.goto('/tv');
+    const code = (await tv.getByTestId('tv-code').textContent())!;
+    await openShare(page);
+    await page.getByTestId('share-tv-code-input').fill(code);
+    await page.getByTestId('share-send-tv-code').click();
+    await expect(tv.getByText(/Round 1 of/)).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).click();
+
+    async function endAndRematch(previousId: string): Promise<string> {
+      await page.getByTestId('game-end-early-button').click();
+      await page.getByTestId('end-game-confirm-button').click();
+      await page.waitForURL(/\/view$/);
+      await page.getByRole('button', { name: /Same Settings/ }).first().click();
+      await page.getByTestId('setup-start-button').click();
+      await page.waitForURL(
+        (url) => /^\/game\/\w+$/.test(url.pathname) && !url.pathname.includes(previousId)
+      );
+      return page.url().split('/').pop()!;
+    }
+
+    // Nothing else is pressed on the phone or the TV
+    const secondId = await endAndRematch(firstId!);
+    await expect(tv.getByText(/Round 1 of/)).toBeVisible();
+
+    if (isEmulator) {
+      // Someone else has sent their game to the TV, so a rematch leaves it alone
+      await seedTvGame('someone-elses', buildTvGame('playing', ['Xavier', 'Yolanda', 'Zoe']));
+      const tvId = await tv.evaluate(() => localStorage.getItem('tv-id'));
+      const project = process.env.VITE_FIREBASE_PROJECT_ID || 'demo-old-heck';
+      const tvDocument = `http://127.0.0.1:8080/v1/projects/${project}/databases/(default)/documents/tvs/${tvId}`;
+      const headers = { Authorization: 'Bearer owner' };
+      const fields = {
+        gameId: { stringValue: 'someone-elses' },
+        sentAt: { timestampValue: new Date().toISOString() },
+      };
+      expect((await request.patch(tvDocument, { headers, data: { fields } })).ok()).toBe(true);
+      await expect(tv.getByText('Xavier').first()).toBeVisible();
+
+      await endAndRematch(secondId);
+      await page.waitForTimeout(1500); // Nothing should happen, so nothing to wait for
+      const shown = await (await request.get(tvDocument, { headers })).json();
+      expect(shown.fields.gameId.stringValue).toBe('someone-elses');
+    } else {
+      await deleteGame(firstId!);
+      await deleteGame(secondId);
+    }
+    await context.close();
+  });
 });
