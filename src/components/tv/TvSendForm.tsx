@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { sendGameToTv, sendGameToTvCode } from "../../tvPairing";
+import { getTvAddress } from "../../utils/tvAddress";
 import { TV_CODE_LENGTH, normalizeTvCode } from "../../utils/tvCode";
 import { getLastTvId, saveLastTvId } from "../../utils/tvDevice";
 
@@ -55,7 +56,7 @@ export default function TvSendForm({ gameId }: { gameId: string }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-gray-700">
-        Open <strong className="break-all">{window.location.host}/tv</strong> on
+        Open <strong className="break-all">{getTvAddress(window.location.host)}</strong> on
         the TV and bookmark it.{" "}
         {lastTvId
           ? "If the TV shows a code, enter it here."
