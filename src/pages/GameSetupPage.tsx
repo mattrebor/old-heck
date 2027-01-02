@@ -8,8 +8,10 @@ import SeatingEditor from "../components/setup/SeatingEditor";
 import { useFrequentPlayers } from "../hooks/useFrequentPlayers";
 import { calculateMaxRounds } from "../utils/rounds";
 import { createGame } from "../firebase";
+import { moveLastTvToGame } from "../tvPairing";
 import { DEFAULT_SCORING } from "../scoring";
 import type { GameSetup, Scoring } from "../types";
+import type { RematchState } from "../utils/navigation";
 import type { Seating } from "../utils/seating";
 
 export default function GameSetupPage() {
@@ -18,7 +20,8 @@ export default function GameSetupPage() {
   const { user, signInWithGoogle, loading } = useAuth();
 
   // Check if we received prefill data from location state
-  const prefillSetup = location.state?.setup as GameSetup | undefined;
+  const rematch = location.state as RematchState | null;
+  const prefillSetup = rematch?.setup;
 
   const [decks, setDecks] = useState<number | "">(prefillSetup?.decks ?? 1);
   const [seating, setSeating] = useState<Seating>({
@@ -48,6 +51,12 @@ export default function GameSetupPage() {
         uid: user.uid,
         displayName: user.displayName,
       });
+      if (rematch?.previousGameId) {
+        // The game can start without it, so don't wait or stop if it fails
+        moveLastTvToGame(rematch.previousGameId, gameId).catch((error) =>
+          console.error("Could not show the new game on the TV:", error)
+        );
+      }
       navigate(`/game/${gameId}`);
     } catch (error) {
       console.error("Error creating game:", error);

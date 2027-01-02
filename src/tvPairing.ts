@@ -9,6 +9,7 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { generateTvCode, isTvCodeExpired } from "./utils/tvCode";
+import { getLastTvId } from "./utils/tvDevice";
 
 // A TV shows a short code that leads to its long, random ID. The phone uses the
 // code once, then writes the game to show under that ID. A code never leads to
@@ -75,6 +76,20 @@ export async function sendGameToTvCode(
   batch.delete(codeRef);
   await batch.commit();
   return tvId;
+}
+
+/**
+ * Show a new game on this phone's last TV, but only if the TV was still set to
+ * the previous one. Someone else may be using the TV by now.
+ */
+export async function moveLastTvToGame(
+  previousGameId: string,
+  gameId: string
+): Promise<void> {
+  const tvId = getLastTvId();
+  if (!tvId) return;
+  const tv = await getDoc(doc(db, "tvs", tvId));
+  if (tv.data()?.gameId === previousGameId) await sendGameToTv(tvId, gameId);
 }
 
 /**

@@ -89,7 +89,7 @@ export default function GameViewPage() {
 
   function handleStartNewGameWithSameSettings() {
     if (!setup) return;
-    navigateToNewGameWithSetup(navigate, setup);
+    navigateToNewGameWithSetup(navigate, setup, gameId);
   }
 
   // Show loading state

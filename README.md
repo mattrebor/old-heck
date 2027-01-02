@@ -377,6 +377,7 @@ The app provides a seamless flow with automatic progression between phases:
   - Same first player selection
 - Review and edit any settings before starting if desired
 - Click "🎮 Start Game" to begin the new game
+- The TV you last sent a game to switches to the new game by itself, unless it has moved on to another game
 - Perfect for playing multiple games back-to-back
 
 ### Mobile Experience
