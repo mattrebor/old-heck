@@ -33,6 +33,11 @@ The security rules implement the following permissions model:
 #### Delete Access (Owner Only)
 - Only the **game creator** can delete their games
 
+### TV Codes
+
+- `tvCodes/{code}`: a 4-letter code that a TV shows. TVs aren't signed in, so anyone can create one, but only with a TV ID and the current time. A code in use can't be taken by another TV until it is an hour old. Only signed-in users can look up or delete a code, one at a time. It never contains a game, because codes are short enough to try them all
+- `tvs/{tvId}`: the game a TV shows. Anyone who knows the TV's random 21-character ID can read it; signed-in users who know it can change it. Nobody can list TVs
+
 ### Security Validations
 
 The rules enforce several security constraints:

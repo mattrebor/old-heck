@@ -90,6 +90,44 @@ service cloud.firestore {
       allow delete: if isGameOwner(resource.data);
     }
 
+    // A TV's code lasts an hour, unless the TV renews it. Must match
+    // TV_CODE_LIFETIME_MS in src/utils/tvCode.ts
+    function tvCodeExpired() {
+      return resource.data.createdAt + duration.value(1, 'h') < request.time;
+    }
+
+    function isValidTvCode(code) {
+      let data = request.resource.data;
+      return code.matches('^[BCDFGHJKMNPQRSTVWXZ]{4}$')
+          && data.keys().hasOnly(['tvId', 'createdAt'])
+          && data.tvId is string && data.tvId.size() == 21
+          && data.createdAt == request.time;
+    }
+
+    // Short codes that TVs show, leading to the TV's long ID and never to a
+    // game: codes are short enough to try them all
+    match /tvCodes/{code} {
+      // TVs aren't signed in
+      allow create: if isValidTvCode(code);
+      allow update: if isValidTvCode(code)
+          && (resource.data.tvId == request.resource.data.tvId || tvCodeExpired());
+
+      // The phone looks up the code, and deletes it when it is used
+      allow get, delete: if isSignedIn();
+    }
+
+    // The game each TV shows. Only screens and phones that know the TV's random
+    // ID can find it
+    match /tvs/{tvId} {
+      allow get: if true;
+      allow create, update: if isSignedIn()
+          && tvId.size() == 21
+          && request.resource.data.keys().hasOnly(['gameId', 'sentAt'])
+          && request.resource.data.gameId is string
+          && request.resource.data.gameId.size() <= 40
+          && request.resource.data.sentAt is timestamp;
+    }
+
     // Deny all other collections by default
     match /{document=**} {
       allow read, write: if false;
