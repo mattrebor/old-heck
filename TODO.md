@@ -42,7 +42,6 @@
 
 ## Remaining
 
-- (HIGH) Shorter address for `/tv`. The production domain is long to type with a TV remote once. Either a free second Firebase Hosting site with a short name, or one link from a URL shortener, pointing at `/tv`.
 - (MEDIUM) Show score breakdown at the top of the page when blind bid phase
 - (MEDIUM) do not allow blind bids of 0. It needs to be greater than 0
 - (LOW) The staging E2E job still runs against the prod Firebase project and leaves orphan test games (real-mode `deleteGame` is a no-op). Consider a separate staging Firebase project so post-merge E2E doesn't write to prod. Note: PR E2E now runs fully isolated against the emulator, so this is no longer on the critical path.

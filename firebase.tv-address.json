@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "oldheck",
+    "public": "tv-address",
+    "redirects": [
+      {
+        "source": "**",
+        "destination": "https://oheck-ce403.web.app/tv",
+        "type": 302
+      }
+    ]
+  }
+}

@@ -333,7 +333,7 @@ The app provides a seamless flow with automatic progression between phases:
   - Helps spectators see exactly when updates happen without refreshing
 
 **TV View**
-- Open `/tv` on the TV and bookmark it. It shows a 4-letter code (no sign-in needed). On the phone that keeps score, open **Share** and enter the code; the TV switches to the game
+- Open `oldheck.web.app` (or `/tv` on the app's own address) on the TV and bookmark it. It shows a 4-letter code (no sign-in needed). On the phone that keeps score, open **Share** and enter the code; the TV switches to the game
   - The phone remembers the TV, so the next game takes one tap: **Show on my last TV**
   - **Change game** in the TV's top bar shows a code again, for someone else's phone. So does opening the page after a game is over
   - A code works once, for up to an hour while it's on the screen
