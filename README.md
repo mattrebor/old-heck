@@ -359,7 +359,7 @@ The app provides a seamless flow with automatic progression between phases:
 **Leaderboard**
 - Click "🏆 Leaderboard" in the menu on a phone, or on the My Games page
 - Counts every finished game you hosted, including games ended early after at least one round. Delete a game in My Games to leave it out
-- Lists everyone with at least one win, ranked by the share of their games they won. A tie for first is a win for everyone tied
+- Lists everyone with at least one win, ranked by most wins. Players with the same number of wins share a rank. A tie for first is a win for everyone tied
 - Players are matched by name, ignoring capitals and extra spaces: "Rob" and "Robert" are two people
 
 **My Games Page**

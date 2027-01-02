@@ -20,11 +20,11 @@ export default function PlayerRecordRow({ record }: { record: RankedRecord }) {
       <div className="min-w-0 flex-1">
         <div className="font-bold text-gray-800 break-words">{record.name}</div>
         <div className="text-sm text-gray-600">
-          {pluralize(record.wins, "win")} in {pluralize(record.games, "game")}
+          {pluralize(record.games, "game")} played
         </div>
       </div>
       <span className="flex-shrink-0 text-xl font-bold text-felt-600">
-        {Math.round(record.winRate * 100)}%
+        {pluralize(record.wins, "win")}
       </span>
     </li>
   );

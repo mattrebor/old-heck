@@ -6,8 +6,6 @@ export type PlayerRecord = {
   name: string;
   games: number;
   wins: number;
-  /** Share of games won, from 0 to 1 */
-  winRate: number;
 };
 
 export type RankedRecord = PlayerRecord & { rank: number };
@@ -26,10 +24,6 @@ function getYear(game: Game): number {
   return game.createdAt.toDate().getFullYear();
 }
 
-function compareRecords(a: PlayerRecord, b: PlayerRecord): number {
-  return b.winRate - a.winRate || b.wins - a.wins;
-}
-
 function countResults(games: Game[]): PlayerRecord[] {
   const records = new Map<string, PlayerRecord>();
   for (const { setup, rounds } of games) {
@@ -41,10 +35,9 @@ function countResults(games: Game[]): PlayerRecord[] {
       if (key === "" || isPlaceholderName(name) || seen.has(key)) continue;
       seen.add(key);
 
-      const record = records.get(key) ?? { name, games: 0, wins: 0, winRate: 0 };
+      const record = records.get(key) ?? { name, games: 0, wins: 0 };
       record.games++;
       if (rank === 1) record.wins++;
-      record.winRate = record.wins / record.games;
       records.set(key, record);
     }
   }
@@ -70,9 +63,9 @@ export function getYears(games: Game[]): number[] {
 }
 
 /**
- * Rank players by the share of their games they won. Everyone tied for first
- * in a game won it. People without a win are left out. Names are matched
- * without looking at capitals or spaces.
+ * Rank players by wins. The same number of wins shares a rank, fewest
+ * games first. Everyone tied for first in a game won it. People without
+ * a win are left out. Names are matched without looking at capitals or spaces.
  *
  * @param games - Games with results, newest first
  * @param year - Only count games started in this year
@@ -82,9 +75,9 @@ export function buildHostLeaderboard(games: Game[], year?: number): HostLeaderbo
   const winners = countResults(counted).filter((record) => record.wins > 0);
 
   const ranked: RankedRecord[] = [];
-  for (const record of winners.sort(compareRecords)) {
+  for (const record of winners.sort((a, b) => b.wins - a.wins || a.games - b.games)) {
     const last = ranked.at(-1);
-    const isTied = last !== undefined && compareRecords(last, record) === 0;
+    const isTied = last?.wins === record.wins;
     ranked.push({ ...record, rank: isTied ? last.rank : (last?.rank ?? 0) + 1 });
   }
 

@@ -6,8 +6,8 @@ export default function LeaderboardList({ leaderboard }: { leaderboard: HostLead
   return (
     <>
       <p className="mb-4 text-sm text-gray-600" data-testid="leaderboard-summary">
-        {gameCount} {gameCount === 1 ? "game" : "games"}, ranked by the share of
-        games won. A tie for first is a win for everyone tied.
+        {gameCount} {gameCount === 1 ? "game" : "games"}, ranked by most wins. A
+        tie for first is a win for everyone tied.
       </p>
       <ol className="space-y-2" data-testid="leaderboard-ranked">
         {ranked.map((record) => (

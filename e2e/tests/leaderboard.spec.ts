@@ -52,15 +52,15 @@ test('should rank players in the games the user hosted', async ({ page, request 
   await expect(page.getByTestId('leaderboard-summary')).toContainText('3 games');
   const ranked = page.getByTestId('leaderboard-ranked').getByTestId('leaderboard-row');
   await expect(ranked).toHaveCount(2);
-  await expect(ranked.nth(0)).toContainText('2 wins in 3 games');
-  await expect(ranked.nth(0)).toContainText('67%');
-  await expect(ranked.nth(1)).toContainText('1 win in 3 games');
+  await expect(ranked.nth(0)).toContainText('2 wins');
+  await expect(ranked.nth(0)).toContainText('3 games played');
+  await expect(ranked.nth(1)).toContainText('1 win');
   await expect(page.getByText(/Stranger|Winless/)).toHaveCount(0);
 
   // One win in one game is enough
   await page.getByTestId('leaderboard-year-2018').click();
   await expect(ranked.nth(0)).toContainText(longName);
-  await expect(ranked.nth(0)).toContainText('1 win in 1 game');
+  await expect(ranked.nth(0)).toContainText('1 game played');
 
   // Long names don't make the page scroll sideways
   const overflow = await page.evaluate(
@@ -72,7 +72,8 @@ test('should rank players in the games the user hosted', async ({ page, request 
   // All time counts both years
   await page.getByTestId('leaderboard-year-all').click();
   const omar = page.getByTestId('leaderboard-row').filter({ hasText: 'Omar' });
-  await expect(omar).toContainText('2 wins in 5 games');
+  await expect(omar).toContainText('2 wins');
+  await expect(omar).toContainText('5 games played');
 
   for (const id of ['board-1', 'board-2', 'board-3', 'board-4', 'board-5', 'board-6', gameId!]) {
     await deleteGame(id);

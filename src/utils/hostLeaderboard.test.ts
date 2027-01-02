@@ -36,8 +36,8 @@ describe("buildHostLeaderboard", () => {
   it("should give everyone tied for first a win, and leave out people without one", () => {
     const { ranked } = buildHostLeaderboard(threeGames);
     expect(ranked).toEqual([
-      { name: "Ann", games: 3, wins: 2, winRate: 2 / 3, rank: 1 },
-      { name: "Bob", games: 3, wins: 2, winRate: 2 / 3, rank: 1 },
+      { name: "Ann", games: 3, wins: 2, rank: 1 },
+      { name: "Bob", games: 3, wins: 2, rank: 1 },
     ]);
   });
 
@@ -50,21 +50,23 @@ describe("buildHostLeaderboard", () => {
     ]);
   });
 
-  it("should put more wins first when the win rate is the same", () => {
+  it("should rank by wins, and share a rank when wins are equal", () => {
     const games = [
-      ...Array.from({ length: 3 }, () => createGame("2026-01-01", { Ann: 1, Zed: 0 })),
-      ...Array.from({ length: 4 }, () => createGame("2026-01-01", { Bob: 1, Zed: 0 })),
+      createGame("2026-01-01", { Once: 1, Ann: 0 }),
+      ...Array.from({ length: 2 }, () => createGame("2026-01-01", { Ann: 1, Bob: 0 })),
+      createGame("2026-01-01", { Bob: 1, Ann: 0 }),
     ];
-    expect(buildHostLeaderboard(games).ranked.map((r) => [r.name, r.rank])).toEqual([
-      ["Bob", 1],
-      ["Ann", 2],
+    expect(buildHostLeaderboard(games).ranked.map((r) => [r.name, r.wins, r.rank])).toEqual([
+      ["Ann", 2, 1],
+      ["Once", 1, 2],
+      ["Bob", 1, 2],
     ]);
   });
 
   it("should leave out placeholder names and count a repeated name once", () => {
     const game = createGame("2026-01-01", { "Player 1": 30, Mike: 30, mike: 30 });
     expect(buildHostLeaderboard([game]).ranked).toEqual([
-      { name: "Mike", games: 1, wins: 1, winRate: 1, rank: 1 },
+      { name: "Mike", games: 1, wins: 1, rank: 1 },
     ]);
   });
 
